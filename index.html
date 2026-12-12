@@ -1,0 +1,3046 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Pet Peace — Talking Virtual Plushie Pet</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --font-display: 'Fredoka', cursive, sans-serif;
+      --font-body: 'Nunito', sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      font-family: var(--font-body);
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      background-color: #e8f6f0;
+      touch-action: manipulation;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: var(--font-display);
+    }
+
+    /* Cozy Talking-Tom Inspired Room Backgrounds */
+    .room-living {
+      background: radial-gradient(circle at 50% 25%, #fffdf7 0%, #fef3c7 52%, #d99b66 52%, #c2824d 100%);
+    }
+    .room-kitchen {
+      background: linear-gradient(180deg, #fff5e8 0%, #ffe4c4 54%, #f2a68d 54%, #df8b70 100%);
+    }
+    .room-bathroom {
+      background: linear-gradient(180deg, #e0f7ff 0%, #bae6fd 56%, #7dd3fc 56%, #38bdf8 100%);
+    }
+    .room-bedroom {
+      background: linear-gradient(180deg, #f3e8ff 0%, #e9d5ff 55%, #c084fc 55%, #a855f7 100%);
+      transition: filter 0.6s ease, background 0.6s ease;
+    }
+    .room-bedroom.lights-off {
+      background: linear-gradient(180deg, #13152a 0%, #1e2140 55%, #161830 55%, #0f1122 100%);
+    }
+
+    /* Plushie Character Animations */
+    @keyframes plushIdle {
+      0%, 100% { transform: translateY(0px) scale(1, 1); }
+      50% { transform: translateY(-6px) scale(1.025, 0.975); }
+    }
+
+    @keyframes fluffyIdle {
+      0%, 100% { transform: translateY(0px) scale(1, 1) rotate(0deg); }
+      50% { transform: translateY(-5px) scale(1.03, 0.97) rotate(2deg); }
+    }
+
+    @keyframes plushSleep {
+      0%, 100% { transform: translateY(2px) scale(1.03, 0.96) rotate(-2deg); }
+      50% { transform: translateY(5px) scale(1.06, 0.93) rotate(-1deg); }
+    }
+
+    @keyframes plushHappy {
+      0% { transform: translateY(0) scale(1, 1) rotate(0deg); }
+      25% { transform: translateY(-22px) scale(0.93, 1.09) rotate(-6deg); }
+      50% { transform: translateY(0) scale(1.09, 0.91) rotate(5deg); }
+      75% { transform: translateY(-10px) scale(0.96, 1.05) rotate(-3deg); }
+      100% { transform: translateY(0) scale(1, 1) rotate(0deg); }
+    }
+
+    @keyframes plushSquish {
+      0% { transform: scale(1, 1); }
+      30% { transform: scale(1.16, 0.84) translateY(10px); }
+      65% { transform: scale(0.92, 1.08) translateY(-8px); }
+      100% { transform: scale(1, 1) translateY(0); }
+    }
+
+    @keyframes plushFlip {
+      0% { transform: translateY(0) rotate(0deg) scale(1); }
+      45% { transform: translateY(-34px) rotate(180deg) scale(1.06); }
+      100% { transform: translateY(0) rotate(360deg) scale(1); }
+    }
+
+    @keyframes plushMunch {
+      0%, 100% { transform: scale(1, 1) rotate(0deg); }
+      25% { transform: scale(1.07, 0.93) rotate(-3deg); }
+      50% { transform: scale(0.95, 1.06) rotate(3deg); }
+      75% { transform: scale(1.06, 0.94) rotate(-2deg); }
+    }
+
+    @keyframes plushStrain {
+      0%, 100% { transform: scale(1.04, 0.95) translateX(0); }
+      25% { transform: scale(1.08, 0.91) translateX(-3px); }
+      50% { transform: scale(1.03, 0.96) translateX(3px); }
+      75% { transform: scale(1.09, 0.90) translateX(-2px); }
+    }
+
+    @keyframes plushTalk {
+      0%, 100% { transform: scale(1, 1); }
+      50% { transform: scale(1.04, 0.96) translateY(-3px); }
+    }
+
+    @keyframes plushSpicy {
+      0%, 100% { transform: translateX(0) scale(1); }
+      20% { transform: translateX(-8px) scale(1.08, 0.92); }
+      40% { transform: translateX(8px) scale(0.92, 1.1); }
+      60% { transform: translateX(-6px) scale(1.06, 0.94); }
+      80% { transform: translateX(6px) scale(0.95, 1.05); }
+    }
+
+    @keyframes toiletSwirl {
+      0% { transform: rotate(0deg) scale(0.6); opacity: 0.9; }
+      100% { transform: rotate(720deg) scale(1.25); opacity: 0; }
+    }
+
+    @keyframes leafSway {
+      0%, 100% { transform: rotate(0deg); }
+      50% { transform: rotate(8deg); }
+    }
+
+    @keyframes floatUpFade {
+      0% { opacity: 1; transform: translateY(0) scale(0.75); }
+      50% { opacity: 1; transform: translateY(-38px) scale(1.12); }
+      100% { opacity: 0; transform: translateY(-82px) scale(0.9); }
+    }
+
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.25; transform: scale(0.8); }
+      50% { opacity: 1; transform: scale(1.25); }
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.6); }
+      70% { opacity: 1; transform: scale(1.06); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    .peace-idle { animation: plushIdle 2.8s ease-in-out infinite; }
+    .fluffy-idle { animation: fluffyIdle 2.4s ease-in-out infinite; }
+    .peace-sleep { animation: plushSleep 3.8s ease-in-out infinite; }
+    .peace-happy { animation: plushHappy 0.65s ease-out; }
+    .peace-squish { animation: plushSquish 0.45s cubic-bezier(0.34, 1.56, 0.64, 1); }
+    .peace-flip { animation: plushFlip 0.65s cubic-bezier(0.34, 1.56, 0.64, 1); }
+    .peace-munch { animation: plushMunch 0.48s ease-in-out 2; }
+    .peace-strain { animation: plushStrain 0.45s ease-in-out infinite; }
+    .peace-talk { animation: plushTalk 0.28s ease-in-out infinite; }
+    .peace-spicy { animation: plushSpicy 0.55s ease-in-out 2; }
+
+    .leaf-animate {
+      transform-origin: 158px 66px;
+      animation: leafSway 3.2s ease-in-out infinite;
+    }
+
+    .particle-float {
+      position: absolute;
+      pointer-events: none;
+      animation: floatUpFade 1.1s ease-out forwards;
+      z-index: 60;
+    }
+
+    .pop-in {
+      animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(0,0,0,0.05);
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(56, 161, 118, 0.4);
+      border-radius: 999px;
+    }
+
+    .bubbly-btn {
+      transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.14s ease;
+    }
+    .bubbly-btn:active {
+      transform: scale(0.91) translateY(2px);
+    }
+
+    .soap-bubble {
+      position: absolute;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.92), rgba(186, 238, 255, 0.58) 60%, rgba(135, 206, 250, 0.35));
+      border: 1.5px solid rgba(255,255,255,0.9);
+      box-shadow: inset 0 0 6px rgba(255,255,255,0.85);
+      pointer-events: none;
+      transition: transform 0.25s ease, opacity 0.25s ease;
+    }
+
+    /* Circular Need Gauges (5 Needs: Hunger, Thirst, Toilet, Clean, Energy) */
+    .need-ring {
+      width: 46px;
+      height: 46px;
+      border-radius: 9999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.12);
+      transition: transform 0.18s ease;
+    }
+    @media (min-width: 640px) {
+      .need-ring {
+        width: 52px;
+        height: 52px;
+      }
+    }
+    .need-ring:active {
+      transform: scale(0.92);
+    }
+    .need-ring-inner {
+      width: 36px;
+      height: 36px;
+      border-radius: 9999px;
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+    }
+    @media (min-width: 640px) {
+      .need-ring-inner {
+        width: 41px;
+        height: 41px;
+      }
+    }
+
+    .need-alert {
+      animation: plushHappy 1.4s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="h-screen w-screen overflow-hidden flex flex-col justify-between select-none">
+
+  <!-- TOP HUD BAR -->
+  <header class="relative z-30 px-2.5 pt-2 pb-1 sm:px-6 sm:pt-3 flex flex-col gap-1.5 max-w-4xl w-full mx-auto">
+    <div class="flex items-center justify-between gap-1.5">
+      <!-- Peace Level & XP Progress Pill -->
+      <div class="flex items-center gap-2 bg-white/95 backdrop-blur-md px-2.5 py-1.5 rounded-2xl shadow-sm border-2 border-emerald-200">
+        <div id="levelStarBadge" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-emerald-400 to-teal-600 text-white font-display font-bold text-sm flex flex-col items-center justify-center shadow-xs leading-none">
+          <span class="text-[8px] uppercase tracking-wider opacity-90">LV</span>
+          <span id="levelNumDisplay" class="text-xs sm:text-sm font-extrabold">1</span>
+        </div>
+        <div class="flex flex-col">
+          <div class="flex items-center gap-1.5">
+            <span class="font-display font-bold text-emerald-950 text-xs sm:text-base leading-none">Peace</span>
+            <span id="fluffyMiniTag" class="hidden text-[9px] font-extrabold bg-slate-800 text-white px-1.5 py-0.5 rounded-full leading-none">+Fluffy 🐱</span>
+          </div>
+          <div class="w-20 sm:w-32 h-2 bg-emerald-100 rounded-full overflow-hidden mt-1 p-0.5">
+            <div id="xpBar" class="h-full bg-gradient-to-r from-emerald-400 via-teal-400 to-amber-400 rounded-full transition-all duration-300" style="width: 20%;"></div>
+          </div>
+          <div class="flex items-center gap-1.5 mt-0.5 leading-none">
+            <span id="xpText" class="text-[9px] font-extrabold text-emerald-700">20 / 100 XP</span>
+            <span id="saveStatusBadge" class="text-[9px] font-extrabold text-teal-700 bg-teal-50 border border-teal-200 px-1.5 py-0.2 rounded-full transition-opacity duration-300">Saved ✓</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Controls: Coins, Talk, Shop, Closet, Settings -->
+      <div class="flex items-center gap-1 sm:gap-2">
+        <div class="flex items-center gap-1 bg-amber-50/95 backdrop-blur-md px-2 sm:px-3 py-1.5 rounded-2xl shadow-sm border-2 border-amber-300">
+          <span class="text-sm sm:text-base">🪙</span>
+          <span id="coinCount" class="font-display font-bold text-amber-900 text-xs sm:text-base">150</span>
+        </div>
+
+        <button onclick="openTalkModal()" title="Talk with Peace!"
+          class="bubbly-btn px-2 sm:px-3 h-9 rounded-2xl bg-gradient-to-b from-sky-400 to-blue-600 text-white font-display font-semibold text-xs sm:text-sm shadow-sm border border-sky-300 flex items-center gap-1">
+          <span>🗣️</span>
+          <span class="hidden sm:inline">Talk</span>
+        </button>
+
+        <button onclick="openShopModal('food')" title="Food, Drinks & Pet Shop"
+          class="bubbly-btn px-2 sm:px-3 h-9 rounded-2xl bg-gradient-to-b from-amber-400 to-orange-500 text-white font-display font-semibold text-xs sm:text-sm shadow-sm border border-amber-300 flex items-center gap-1">
+          <span>🛒</span>
+          <span class="hidden sm:inline">Shop</span>
+        </button>
+
+        <button onclick="openShopModal('clothes')" title="Wardrobe & Outfits"
+          class="bubbly-btn px-2 sm:px-3 h-9 rounded-2xl bg-gradient-to-b from-pink-400 to-rose-500 text-white font-display font-semibold text-xs sm:text-sm shadow-sm border border-pink-300 flex items-center gap-1">
+          <span>👕</span>
+          <span class="hidden sm:inline">Closet</span>
+        </button>
+
+        <button onclick="openModal('settingsModal')" title="Settings & Level Helper"
+          class="bubbly-btn w-9 h-9 rounded-2xl bg-white/95 backdrop-blur-md border border-slate-200 shadow-sm flex items-center justify-center text-slate-700 hover:bg-white">
+          <span class="text-sm sm:text-base">⚙️</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 5 CIRCULAR STAT GAUGES: HUNGER, THIRST, TOILET, CLEANLINESS, ENERGY -->
+    <div class="flex items-center justify-center gap-2 sm:gap-5 py-0.5">
+      <!-- Hunger Ring -->
+      <button onclick="switchRoom('kitchen')" title="Food / Hunger" class="need-ring" id="ringHunger" style="background: conic-gradient(#f43f5e 75%, #ffe4e6 0);">
+        <div class="need-ring-inner">
+          <span class="text-xs sm:text-sm">🍎</span>
+          <span id="hungerVal" class="text-[8px] sm:text-[9px] font-black text-rose-700">75%</span>
+        </div>
+      </button>
+
+      <!-- Thirst Ring (NEW!) -->
+      <button onclick="switchRoom('kitchen')" title="Thirst / Water & Juice" class="need-ring" id="ringThirst" style="background: conic-gradient(#06b6d4 70%, #cffafe 0);">
+        <div class="need-ring-inner">
+          <span class="text-xs sm:text-sm">💧</span>
+          <span id="thirstVal" class="text-[8px] sm:text-[9px] font-black text-cyan-700">70%</span>
+        </div>
+      </button>
+
+      <!-- Toilet / Poo Ring (NEW!) -->
+      <button onclick="goToToiletRoom()" title="Toilet / Poo" class="need-ring" id="ringToilet" style="background: conic-gradient(#a855f7 85%, #f3e8ff 0);">
+        <div class="need-ring-inner">
+          <span class="text-xs sm:text-sm">🚽</span>
+          <span id="toiletVal" class="text-[8px] sm:text-[9px] font-black text-purple-700">85%</span>
+        </div>
+      </button>
+
+      <!-- Cleanliness Ring -->
+      <button onclick="switchRoom('bathroom')" title="Bath / Cleanliness" class="need-ring" id="ringClean" style="background: conic-gradient(#0ea5e9 90%, #e0f2fe 0);">
+        <div class="need-ring-inner">
+          <span class="text-xs sm:text-sm">🫧</span>
+          <span id="cleanVal" class="text-[8px] sm:text-[9px] font-black text-sky-700">90%</span>
+        </div>
+      </button>
+
+      <!-- Energy Ring -->
+      <button onclick="switchRoom('bedroom')" title="Sleep / Energy" class="need-ring" id="ringEnergy" style="background: conic-gradient(#6366f1 80%, #e0e7ff 0);">
+        <div class="need-ring-inner">
+          <span class="text-xs sm:text-sm">💤</span>
+          <span id="energyVal" class="text-[8px] sm:text-[9px] font-black text-indigo-700">80%</span>
+        </div>
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN ROOM STAGE -->
+  <main id="roomStage" class="room-living relative flex-1 w-full flex flex-col items-center justify-center overflow-hidden transition-colors duration-500">
+
+    <!-- Dynamic Room Scenery Layer -->
+    <div id="roomDecorLayer" class="absolute inset-0 pointer-events-none overflow-hidden"></div>
+
+    <!-- Interactive Talking Speech Bubble (Tap to hear Peace speak!) -->
+    <button onclick="speakCurrentNeed()" id="speechBubble"
+      class="relative z-20 mb-1 px-4 py-1.5 rounded-2xl bg-white/95 shadow-md border-2 border-emerald-200 text-emerald-950 font-display font-semibold text-xs sm:text-sm transition-all duration-300 transform scale-100 max-w-[92vw] text-center flex items-center justify-center gap-1.5 hover:bg-emerald-50">
+      <span id="speechVoiceIcon" class="text-sm">🔊</span>
+      <span id="speechText">Hi! I'm Peace! Tap me to talk or give me juice! 🌱</span>
+    </button>
+
+    <!-- CHARACTER STAGE: BATHROOM TOILET + PEACE + FLUFFY -->
+    <div class="relative z-20 flex items-end justify-center gap-1 sm:gap-3 my-auto w-full max-w-xl px-2">
+
+      <!-- INTERACTIVE PORCELAIN TOILET (Visible in Bathroom Room!) -->
+      <div id="bathroomToiletProp" onclick="useToilet()" title="Tap Toilet so Peace can go Poo!"
+           class="hidden relative flex-col items-center justify-end cursor-pointer mb-2 mr-1 group shrink-0"
+           style="width: 112px; height: 155px;">
+        <div class="absolute -top-6 bg-white/95 px-2.5 py-0.5 rounded-full text-[11px] font-display font-bold text-purple-800 border border-purple-300 shadow-xs group-hover:scale-105 transition-transform">
+          🚽 Tap Toilet
+        </div>
+        <!-- Toilet SVG -->
+        <svg viewBox="0 0 140 180" class="w-full h-full drop-shadow-md">
+          <!-- Toilet Tank -->
+          <rect x="24" y="18" width="66" height="58" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="3"/>
+          <rect x="20" y="12" width="74" height="10" rx="5" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2.5"/>
+          <!-- Flush Handle -->
+          <rect x="90" y="30" width="14" height="6" rx="3" fill="#94a3b8"/>
+          <circle cx="92" cy="33" r="4" fill="#cbd5e1"/>
+
+          <!-- Toilet Pedestal Base -->
+          <path d="M 42 115 L 98 115 L 106 168 L 34 168 Z" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="3" stroke-linejoin="round"/>
+          <ellipse cx="70" cy="168" rx="40" ry="7" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="2"/>
+
+          <!-- Toilet Bowl -->
+          <path d="M 28 84 L 122 84 C 122 118, 96 130, 72 130 C 48 130, 28 118, 28 84 Z" fill="#ffffff" stroke="#cbd5e1" stroke-width="3"/>
+          <!-- Toilet Seat Rim -->
+          <ellipse cx="76" cy="84" rx="48" ry="11" fill="#e0f2fe" stroke="#94a3b8" stroke-width="2.5"/>
+          <ellipse cx="76" cy="84" rx="34" ry="6.5" fill="#7dd3fc"/>
+
+          <!-- Flush Swirl Effect (Animated when flushing) -->
+          <g id="toiletFlushSwirl" class="hidden" style="transform-origin: 76px 84px; animation: toiletSwirl 0.9s linear infinite;">
+            <path d="M 60 84 Q 76 76, 92 84 Q 76 92, 60 84" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
+          </g>
+        </svg>
+      </div>
+
+      <!-- MAIN PET: PEACE THE MINT PLUSHIE -->
+      <div id="peaceContainer" class="relative flex flex-col items-center justify-center cursor-pointer touch-none transition-transform duration-500"
+           style="width: 235px; height: 235px;">
+
+        <!-- Plushie Shadow -->
+        <div class="absolute bottom-3 w-40 h-7 bg-black/15 rounded-full blur-xs"></div>
+
+        <!-- Soap Bubbles & Dirt Layers -->
+        <div id="soapLayer" class="absolute inset-0 pointer-events-none z-30"></div>
+        <div id="dirtLayer" class="absolute inset-0 pointer-events-none z-25"></div>
+
+        <!-- Privacy Curtain when Peace is on the Toilet -->
+        <div id="toiletPrivacyCurtain" class="hidden absolute bottom-1 w-48 h-24 rounded-t-3xl bg-gradient-to-b from-sky-300 to-cyan-500 border-4 border-white z-30 shadow-lg flex flex-col items-center justify-center pointer-events-none">
+          <span class="text-white font-display font-bold text-xs tracking-wide">🚽 Potty Time! 🧻</span>
+          <span class="text-white/90 text-[10px] font-bold">Almost done...</span>
+        </div>
+
+        <!-- Cozy Blanket Overlay when Sleeping -->
+        <div id="peaceBlanket" class="hidden absolute bottom-2 w-48 h-24 rounded-t-3xl bg-gradient-to-b from-indigo-400 to-purple-600 border-4 border-indigo-200 z-30 shadow-lg flex items-center justify-center pointer-events-none">
+          <span class="text-white/80 font-display text-xs tracking-widest">★ Zzz ★</span>
+        </div>
+
+        <!-- CUSTOM SVG OF PEACE -->
+        <svg id="peaceSvg" viewBox="0 0 300 300" class="w-full h-full peace-idle drop-shadow-lg overflow-visible">
+          <defs>
+            <radialGradient id="mintPlushBody" cx="42%" cy="35%" r="62%">
+              <stop offset="0%" stop-color="#76c8a8" />
+              <stop offset="55%" stop-color="#58b290" />
+              <stop offset="100%" stop-color="#419475" />
+            </radialGradient>
+
+            <radialGradient id="mintFootGrad" cx="40%" cy="35%" r="65%">
+              <stop offset="0%" stop-color="#7cd0af" />
+              <stop offset="70%" stop-color="#56af8d" />
+              <stop offset="100%" stop-color="#3e8d6f" />
+            </radialGradient>
+
+            <linearGradient id="stemGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#5d3f2e" />
+              <stop offset="50%" stop-color="#472e20" />
+              <stop offset="100%" stop-color="#331f14" />
+            </linearGradient>
+
+            <linearGradient id="leafGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#4ade80" />
+              <stop offset="55%" stop-color="#22c55e" />
+              <stop offset="100%" stop-color="#15803d" />
+            </linearGradient>
+
+            <radialGradient id="cheekGrad" cx="40%" cy="40%" r="60%">
+              <stop offset="0%" stop-color="#ffb703" />
+              <stop offset="75%" stop-color="#fb8500" />
+              <stop offset="100%" stop-color="#e06d00" />
+            </radialGradient>
+          </defs>
+
+          <!-- TOP STEM & LEAF -->
+          <g id="stemAndLeaf" data-zone="head">
+            <g class="leaf-animate">
+              <path d="M 162 66 C 145 48, 114 48, 102 64 C 114 80, 144 82, 162 66 Z"
+                    fill="url(#leafGrad)" stroke="#166534" stroke-width="1.8" stroke-linejoin="round" />
+              <path d="M 156 66 Q 132 63, 110 64" fill="none" stroke="#14532d" stroke-width="1.5" stroke-linecap="round" opacity="0.65" />
+            </g>
+            <path d="M 157 96 C 156 80, 152 67, 159 58 C 165 52, 175 56, 173 66 C 171 75, 172 86, 174 96 Z"
+                  fill="url(#stemGrad)" stroke="#2b190e" stroke-width="1.8" stroke-linejoin="round" />
+          </g>
+
+          <!-- BACK ACCESSORY LAYER (Superhero Cape, Jetpack) -->
+          <g id="backOutfitSlot"></g>
+
+          <!-- MAIN ROUND APPLE/PEAR PLUSH BODY -->
+          <g id="plushBodyGroup" data-zone="belly">
+            <path d="M 150 93
+                     C 122 85, 76 92, 64 134
+                     C 51 178, 69 224, 115 236
+                     C 134 241, 145 243, 150 243
+                     C 155 243, 166 241, 185 236
+                     C 231 224, 249 178, 236 134
+                     C 224 92, 178 85, 150 93 Z"
+                  fill="url(#mintPlushBody)" stroke="#388266" stroke-width="2" />
+
+            <path d="M 150 94 Q 148 112, 150 124" fill="none" stroke="#367c61" stroke-width="1.6" stroke-linecap="round" opacity="0.55" />
+            <path d="M 150 225 Q 150 235, 150 242" fill="none" stroke="#367c61" stroke-width="1.6" stroke-linecap="round" opacity="0.5" />
+            <ellipse cx="115" cy="116" rx="24" ry="10" transform="rotate(-18 115 116)" fill="#ffffff" opacity="0.16" />
+          </g>
+
+          <!-- CLOTHES / BODY OUTFIT SLOT -->
+          <g id="outfitSlot" data-zone="belly"></g>
+
+          <!-- HEADWEAR SLOT -->
+          <g id="hatSlot" data-zone="head"></g>
+
+          <!-- FACE FEATURES -->
+          <g id="peaceFace">
+            <!-- Stitched Orange Cheeks -->
+            <g id="cheeksGroup" data-zone="cheeks">
+              <circle cx="96" cy="176" r="14.5" fill="url(#cheekGrad)" stroke="#d97706" stroke-width="1.3" stroke-dasharray="3 2" />
+              <circle cx="204" cy="176" r="14.5" fill="url(#cheekGrad)" stroke="#d97706" stroke-width="1.3" stroke-dasharray="3 2" />
+            </g>
+
+            <!-- EYES: Open Glossy Button Eyes -->
+            <g id="eyesOpen" data-zone="head">
+              <circle cx="114" cy="157" r="10.5" fill="#141414" />
+              <circle cx="110.5" cy="153" r="3.4" fill="#ffffff" />
+              <circle cx="117" cy="160" r="1.4" fill="#ffffff" opacity="0.7" />
+
+              <circle cx="186" cy="157" r="10.5" fill="#141414" />
+              <circle cx="182.5" cy="153" r="3.4" fill="#ffffff" />
+              <circle cx="189" cy="160" r="1.4" fill="#ffffff" opacity="0.7" />
+            </g>
+
+            <!-- EYES: Happy Arcs (^ ^) -->
+            <g id="eyesHappy" class="hidden">
+              <path d="M 103 159 Q 114 146, 125 159" fill="none" stroke="#18181b" stroke-width="4" stroke-linecap="round" />
+              <path d="M 175 159 Q 186 146, 197 159" fill="none" stroke="#18181b" stroke-width="4" stroke-linecap="round" />
+            </g>
+
+            <!-- EYES: Straining / Potty Eyes (> <) -->
+            <g id="eyesStrain" class="hidden">
+              <path d="M 104 150 L 122 157 L 104 164" fill="none" stroke="#18181b" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M 196 150 L 178 157 L 196 164" fill="none" stroke="#18181b" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" />
+            </g>
+
+            <!-- EYES: Sleepy Closed Arcs -->
+            <g id="eyesSleep" class="hidden">
+              <path d="M 104 156 Q 114 166, 124 156" fill="none" stroke="#18181b" stroke-width="3.6" stroke-linecap="round" />
+              <path d="M 176 156 Q 186 166, 196 156" fill="none" stroke="#18181b" stroke-width="3.6" stroke-linecap="round" />
+            </g>
+
+            <!-- EYEWEAR SLOT -->
+            <g id="glassesSlot" data-zone="head"></g>
+
+            <!-- MOUTH: Sweet U-Smile -->
+            <g id="mouthSmile">
+              <path d="M 136 173 Q 150 186, 164 173" fill="none" stroke="#18181b" stroke-width="3.8" stroke-linecap="round" />
+            </g>
+
+            <!-- MOUTH: Open Happy / Eating / Talking -->
+            <g id="mouthOpen" class="hidden">
+              <path d="M 138 171 Q 150 192, 162 171 Z" fill="#e11d48" stroke="#18181b" stroke-width="3" stroke-linejoin="round" />
+              <path d="M 143 180 Q 150 185, 157 180" fill="#fb7185" />
+            </g>
+
+            <!-- MOUTH: Wavy / Hungry / Thirsty / Potty -->
+            <g id="mouthWavy" class="hidden">
+              <path d="M 138 177 Q 144 172, 150 177 T 162 177" fill="none" stroke="#18181b" stroke-width="3.4" stroke-linecap="round" />
+            </g>
+          </g>
+
+          <!-- TWO STUBBY ROUND MINT-GREEN PLUSH FEET -->
+          <g id="plushFeet" data-zone="feet">
+            <g id="leftFoot">
+              <ellipse cx="102" cy="233" rx="28" ry="22" transform="rotate(-12 102 233)"
+                       fill="url(#mintFootGrad)" stroke="#388266" stroke-width="2" />
+              <path d="M 82 233 C 85 247, 114 249, 121 236" fill="none" stroke="#367c61" stroke-width="1.5" stroke-linecap="round" opacity="0.6" />
+            </g>
+            <g id="rightFoot">
+              <ellipse cx="198" cy="235" rx="28" ry="22" transform="rotate(10 198 235)"
+                       fill="url(#mintFootGrad)" stroke="#388266" stroke-width="2" />
+              <path d="M 179 237 C 185 250, 214 249, 218 235" fill="none" stroke="#367c61" stroke-width="1.5" stroke-linecap="round" opacity="0.6" />
+            </g>
+          </g>
+        </svg>
+      </div>
+
+      <!-- LEVEL 10 UNLOCKABLE PET-FOR-PEACE: FLUFFY -->
+      <div id="fluffyContainer" onclick="petFluffy(event)" title="Pet Fluffy!"
+           class="hidden relative flex-col items-center justify-end cursor-pointer touch-none mb-2 pop-in shrink-0"
+           style="width: 112px; height: 122px;">
+        <div class="absolute bottom-1 w-22 h-4 bg-black/15 rounded-full blur-xs"></div>
+
+        <div id="fluffyBlanket" class="hidden absolute bottom-1 w-24 h-11 rounded-t-2xl bg-gradient-to-b from-pink-300 to-rose-400 border-2 border-white z-20 flex items-center justify-center pointer-events-none">
+          <span class="text-white font-display text-[10px]">zzz</span>
+        </div>
+
+        <svg id="fluffySvg" viewBox="0 0 200 200" class="w-full h-full fluffy-idle drop-shadow-md overflow-visible">
+          <defs>
+            <radialGradient id="fluffyWhiteBody" cx="42%" cy="35%" r="65%">
+              <stop offset="0%" stop-color="#ffffff" />
+              <stop offset="68%" stop-color="#f3f4f6" />
+              <stop offset="100%" stop-color="#d1d5db" />
+            </radialGradient>
+            <radialGradient id="fluffyBlackPlush" cx="35%" cy="30%" r="70%">
+              <stop offset="0%" stop-color="#27272a" />
+              <stop offset="100%" stop-color="#09090b" />
+            </radialGradient>
+          </defs>
+
+          <ellipse cx="56" cy="54" rx="22" ry="15" transform="rotate(-28 56 54)" fill="url(#fluffyBlackPlush)" stroke="#09090b" stroke-width="2" />
+          <ellipse cx="144" cy="54" rx="22" ry="15" transform="rotate(28 144 54)" fill="url(#fluffyBlackPlush)" stroke="#09090b" stroke-width="2" />
+
+          <ellipse cx="52" cy="156" rx="19" ry="14" transform="rotate(-24 52 156)" fill="url(#fluffyBlackPlush)" stroke="#09090b" stroke-width="2" />
+          <ellipse cx="148" cy="156" rx="19" ry="14" transform="rotate(24 148 156)" fill="url(#fluffyBlackPlush)" stroke="#09090b" stroke-width="2" />
+
+          <path d="M 100 44 C 56 44, 28 70, 28 106 C 28 142, 58 166, 100 166 C 142 166, 172 142, 172 106 C 172 70, 144 44, 100 44 Z"
+                fill="url(#fluffyWhiteBody)" stroke="#d1d5db" stroke-width="2" />
+
+          <path d="M 46 130 Q 100 144, 154 130" fill="none" stroke="#e5e7eb" stroke-width="2" stroke-linecap="round" />
+
+          <path d="M 65 86 Q 74 75, 83 86" fill="none" stroke="#111827" stroke-width="4.2" stroke-linecap="round" />
+          <path d="M 117 86 Q 126 75, 135 86" fill="none" stroke="#111827" stroke-width="4.2" stroke-linecap="round" />
+
+          <path d="M 95 97 L 105 97 L 100 103 Z" fill="#111827" stroke="#111827" stroke-width="1.5" stroke-linejoin="round" />
+          <path d="M 100 103 L 100 107" stroke="#111827" stroke-width="3" stroke-linecap="round" />
+          <path d="M 90 106 Q 95 113, 100 107 Q 105 113, 110 106" fill="none" stroke="#111827" stroke-width="3.2" stroke-linecap="round" />
+
+          <line x1="40" y1="103" x2="71" y2="101" stroke="#111827" stroke-width="4" stroke-linecap="round" />
+          <line x1="42" y1="114" x2="72" y2="111" stroke="#111827" stroke-width="4" stroke-linecap="round" />
+
+          <line x1="129" y1="101" x2="160" y2="103" stroke="#111827" stroke-width="4" stroke-linecap="round" />
+          <line x1="128" y1="111" x2="158" y2="114" stroke="#111827" stroke-width="4" stroke-linecap="round" />
+        </svg>
+      </div>
+    </div>
+
+    <!-- CONTEXTUAL ROOM ACTION TRAY -->
+    <div id="contextTray" class="relative z-20 mt-1 mb-1 px-3 py-2 bg-white/95 backdrop-blur-md rounded-3xl shadow-md border-2 border-white flex items-center gap-2 sm:gap-2.5 max-w-[96vw] overflow-x-auto">
+      <!-- Dynamically populated -->
+    </div>
+
+  </main>
+
+  <!-- BOTTOM ROOM NAVIGATION DOCK -->
+  <nav class="relative z-30 bg-white/95 backdrop-blur-md border-t border-emerald-100 px-2 py-2 shadow-lg">
+    <div class="max-w-2xl mx-auto grid grid-cols-5 gap-1.5 sm:gap-2">
+      <button onclick="switchRoom('living')" data-room="living"
+        class="room-tab bubbly-btn flex flex-col items-center justify-center py-1.5 px-1 rounded-2xl bg-amber-100 text-amber-950 font-display font-semibold text-xs sm:text-sm border-2 border-amber-400">
+        <span class="text-lg sm:text-xl">🛋️</span>
+        <span>Living</span>
+      </button>
+
+      <button onclick="switchRoom('kitchen')" data-room="kitchen"
+        class="room-tab bubbly-btn flex flex-col items-center justify-center py-1.5 px-1 rounded-2xl bg-slate-50 text-slate-600 font-display font-semibold text-xs sm:text-sm border-2 border-transparent hover:bg-orange-50">
+        <span class="text-lg sm:text-xl">🍽️</span>
+        <span>Kitchen</span>
+      </button>
+
+      <button onclick="switchRoom('bathroom')" data-room="bathroom"
+        class="room-tab bubbly-btn flex flex-col items-center justify-center py-1.5 px-1 rounded-2xl bg-slate-50 text-slate-600 font-display font-semibold text-xs sm:text-sm border-2 border-transparent hover:bg-sky-50">
+        <span class="text-lg sm:text-xl">🚽</span>
+        <span>Bath & WC</span>
+      </button>
+
+      <button onclick="switchRoom('bedroom')" data-room="bedroom"
+        class="room-tab bubbly-btn flex flex-col items-center justify-center py-1.5 px-1 rounded-2xl bg-slate-50 text-slate-600 font-display font-semibold text-xs sm:text-sm border-2 border-transparent hover:bg-purple-50">
+        <span class="text-lg sm:text-xl">🌙</span>
+        <span>Sleep</span>
+      </button>
+
+      <button onclick="openArcadeModal()"
+        class="bubbly-btn flex flex-col items-center justify-center py-1.5 px-1 rounded-2xl bg-gradient-to-b from-emerald-400 to-teal-600 text-white font-display font-semibold text-xs sm:text-sm shadow-sm border-2 border-emerald-300">
+        <span class="text-lg sm:text-xl">🎮</span>
+        <span>Arcade</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ==================== TALK WITH PEACE MODAL ==================== -->
+  <div id="talkModal" class="fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-xs hidden items-center justify-center p-3">
+    <div class="bg-white rounded-3xl max-w-md w-full p-5 shadow-2xl border-2 border-sky-200 flex flex-col gap-3 pop-in">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="text-2xl">🗣️</span>
+          <h2 class="font-display font-bold text-lg text-slate-900">Talk with Peace</h2>
+        </div>
+        <button onclick="closeModal('talkModal')" class="bubbly-btn w-8 h-8 rounded-full bg-slate-200 text-slate-700 font-bold">✕</button>
+      </div>
+
+      <p class="text-xs font-bold text-slate-500">Tap a phrase or type anything for Peace to say out loud in his cute voice!</p>
+
+      <!-- Quick Voice Phrases -->
+      <div class="grid grid-cols-2 gap-2">
+        <button onclick="peaceSayAndClose('Hello! I am Peace! You are my best friend!')" class="bubbly-btn p-2.5 rounded-2xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-950 font-display font-semibold text-xs text-left">
+          👋 "Hello! I am Peace!"
+        </button>
+        <button onclick="askPeaceHowHeFeels()" class="bubbly-btn p-2.5 rounded-2xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-950 font-display font-semibold text-xs text-left">
+          💭 "What do you want?"
+        </button>
+        <button onclick="peaceSayAndClose('I am thirsty! Can I have water or juice please?')" class="bubbly-btn p-2.5 rounded-2xl bg-cyan-50 hover:bg-cyan-100 border border-cyan-200 text-cyan-950 font-display font-semibold text-xs text-left">
+          🧃 "I want water or juice!"
+        </button>
+        <button onclick="peaceSayAndClose('Excuse me! I need to go poo in the toilet!')" class="bubbly-btn p-2.5 rounded-2xl bg-purple-50 hover:bg-purple-100 border border-purple-200 text-purple-950 font-display font-semibold text-xs text-left">
+          🚽 "I need the toilet!"
+        </button>
+      </div>
+
+      <!-- Custom Type-to-Talk Box (Talking Tom Echo Style!) -->
+      <div class="flex gap-2 mt-1">
+        <input id="customTalkInput" type="text" maxlength="80" placeholder="Type something for Peace to repeat..."
+               onkeydown="if(event.key==='Enter') speakCustomInput()"
+               class="flex-1 px-3.5 py-2.5 rounded-2xl bg-slate-100 border-2 border-slate-200 focus:border-sky-400 focus:outline-none text-xs sm:text-sm font-bold text-slate-800" />
+        <button onclick="speakCustomInput()" class="bubbly-btn px-4 py-2.5 rounded-2xl bg-gradient-to-r from-sky-400 to-blue-600 text-white font-display font-bold text-xs sm:text-sm shadow-xs">
+          Speak 🔊
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== SHOP, DRINKS, WARDROBE & PET STORE MODAL ==================== -->
+  <div id="shopModal" class="fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-xs hidden items-center justify-center p-2 sm:p-4">
+    <div class="bg-white rounded-3xl max-w-xl w-full max-h-[89vh] flex flex-col shadow-2xl border-2 border-emerald-100 overflow-hidden">
+      <!-- Header -->
+      <div class="px-4 py-3 bg-gradient-to-r from-emerald-50 via-amber-50 to-pink-50 border-b border-slate-100 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="text-2xl">🛍️</span>
+          <div>
+            <h2 class="font-display font-bold text-base sm:text-lg text-slate-900 leading-tight">Peace's Mega Mall</h2>
+            <p class="text-[11px] text-slate-500 font-bold">Foods, Juices & Water, Outfits & Fluffy!</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <div class="bg-amber-100 px-3 py-1 rounded-full font-display font-bold text-amber-900 text-xs sm:text-sm border border-amber-300">
+            🪙 <span id="shopCoinDisplay">150</span>
+          </div>
+          <button onclick="closeModal('shopModal')" class="bubbly-btn w-8 h-8 rounded-full bg-slate-200 text-slate-700 font-bold flex items-center justify-center hover:bg-slate-300">✕</button>
+        </div>
+      </div>
+
+      <!-- 4 Main Tabs: Foods | Drinks & Juice | Wardrobe | Pet Shop -->
+      <div class="grid grid-cols-4 gap-1 px-3 pt-2.5 pb-1.5 bg-slate-50/70">
+        <button id="tabFood" onclick="renderShop('food')" class="py-2 rounded-2xl text-[11px] sm:text-sm font-display font-bold bg-orange-500 text-white shadow-xs">
+          🍔 Foods
+        </button>
+        <button id="tabDrinks" onclick="renderShop('drinks')" class="py-2 rounded-2xl text-[11px] sm:text-sm font-display font-bold bg-white text-slate-600 border border-slate-200">
+          🧃 Drinks
+        </button>
+        <button id="tabClothes" onclick="renderShop('clothes')" class="py-2 rounded-2xl text-[11px] sm:text-sm font-display font-bold bg-white text-slate-600 border border-slate-200">
+          👕 Clothes
+        </button>
+        <button id="tabPets" onclick="renderShop('pets')" class="py-2 rounded-2xl text-[11px] sm:text-sm font-display font-bold bg-white text-slate-600 border border-slate-200 relative">
+          🐱 Pets
+          <span id="petNewBadge" class="hidden absolute -top-1 -right-1 w-3 h-3 rounded-full bg-rose-500 animate-ping"></span>
+        </button>
+      </div>
+
+      <!-- Sub-filter for Wardrobe -->
+      <div id="wardrobeSubTabs" class="hidden flex gap-1.5 px-4 pt-2 pb-1 overflow-x-auto">
+        <button onclick="setWardrobeFilter('all')" data-wfilter="all" class="w-subtab px-3 py-1 rounded-full text-xs font-extrabold bg-pink-500 text-white shrink-0">All</button>
+        <button onclick="setWardrobeFilter('hat')" data-wfilter="hat" class="w-subtab px-3 py-1 rounded-full text-xs font-extrabold bg-slate-100 text-slate-600 shrink-0">🎩 Hats</button>
+        <button onclick="setWardrobeFilter('glasses')" data-wfilter="glasses" class="w-subtab px-3 py-1 rounded-full text-xs font-extrabold bg-slate-100 text-slate-600 shrink-0">🕶️ Glasses</button>
+        <button onclick="setWardrobeFilter('outfit')" data-wfilter="outfit" class="w-subtab px-3 py-1 rounded-full text-xs font-extrabold bg-slate-100 text-slate-600 shrink-0">🧥 Outfits</button>
+      </div>
+
+      <!-- Scrollable Shop Body -->
+      <div id="shopBody" class="p-3.5 overflow-y-auto flex-1">
+        <!-- Rendered dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MINI-GAMES ARCADE MODAL ==================== -->
+  <div id="arcadeModal" class="fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm hidden items-center justify-center p-2 sm:p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full h-[85vh] max-h-[650px] flex flex-col shadow-2xl border-4 border-emerald-200 overflow-hidden relative">
+
+      <!-- Arcade Header -->
+      <div class="px-4 py-2.5 bg-gradient-to-r from-emerald-500 to-teal-600 text-white flex items-center justify-between z-20 shadow-sm">
+        <div class="flex items-center gap-2">
+          <span class="text-xl">🎮</span>
+          <h2 id="arcadeTitle" class="font-display font-bold text-base sm:text-lg">Peace's Game Arcade</h2>
+        </div>
+        <div class="flex items-center gap-2">
+          <div id="arcadeHudScore" class="hidden bg-black/25 px-3 py-0.5 rounded-full font-display font-bold text-xs sm:text-sm">
+            Score: <span id="activeGameScore">0</span>
+          </div>
+          <button onclick="closeArcadeModal()" class="bubbly-btn px-3 py-1 rounded-full bg-white/20 hover:bg-white/30 text-white font-display font-bold text-xs sm:text-sm">
+            Close
+          </button>
+        </div>
+      </div>
+
+      <!-- VIEW 1: ARCADE GAME SELECTOR MENU -->
+      <div id="arcadeMenuView" class="flex-1 p-4 overflow-y-auto flex flex-col gap-3 bg-gradient-to-b from-emerald-50/70 to-sky-50/70">
+        <p class="text-xs sm:text-sm font-bold text-slate-600 text-center">Play fun mini-games with Peace to win Coins & XP!</p>
+
+        <div onclick="launchMiniGame('car')" class="bubbly-btn cursor-pointer bg-white rounded-3xl p-4 border-2 border-amber-300 shadow-sm hover:shadow-md flex items-center gap-4">
+          <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-amber-300 to-orange-400 flex items-center justify-center text-3xl shrink-0 shadow-inner">
+            🏎️
+          </div>
+          <div class="flex-1">
+            <div class="flex items-center gap-2">
+              <h3 class="font-display font-bold text-base sm:text-lg text-slate-900">Peace Car Drive</h3>
+              <span class="text-[10px] font-black uppercase bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full">Hot!</span>
+            </div>
+            <p class="text-xs text-slate-500 font-semibold mt-0.5">Steer Peace's convertible across 3 lanes, collect coins & dodge cones!</p>
+          </div>
+          <span class="text-xl text-amber-500 font-bold">▶</span>
+        </div>
+
+        <div onclick="launchMiniGame('catch')" class="bubbly-btn cursor-pointer bg-white rounded-3xl p-4 border-2 border-sky-300 shadow-sm hover:shadow-md flex items-center gap-4">
+          <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-sky-300 to-cyan-500 flex items-center justify-center text-3xl shrink-0 shadow-inner">
+            🍓
+          </div>
+          <div class="flex-1">
+            <h3 class="font-display font-bold text-base sm:text-lg text-slate-900">Dewdrop & Fruit Catch</h3>
+            <p class="text-xs text-slate-500 font-semibold mt-0.5">Slide Peace left & right to catch sweet berries & dewdrops while dodging hedgehogs!</p>
+          </div>
+          <span class="text-xl text-sky-500 font-bold">▶</span>
+        </div>
+
+        <div onclick="launchMiniGame('pop')" class="bubbly-btn cursor-pointer bg-white rounded-3xl p-4 border-2 border-pink-300 shadow-sm hover:shadow-md flex items-center gap-4">
+          <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-pink-300 to-rose-400 flex items-center justify-center text-3xl shrink-0 shadow-inner">
+            🌱
+          </div>
+          <div class="flex-1">
+            <h3 class="font-display font-bold text-base sm:text-lg text-slate-900">Plushie Pot Pop</h3>
+            <p class="text-xs text-slate-500 font-semibold mt-0.5">Tap Peace & Fluffy as they pop out of cozy flower pots before time runs out!</p>
+          </div>
+          <span class="text-xl text-pink-500 font-bold">▶</span>
+        </div>
+      </div>
+
+      <!-- VIEW 2: CANVAS MINI-GAME STAGE -->
+      <div id="arcadeCanvasView" class="hidden flex-1 flex-col relative bg-slate-800">
+        <div id="canvasContainer" class="relative flex-1 w-full overflow-hidden touch-none">
+          <canvas id="arcadeCanvas" class="w-full h-full block"></canvas>
+        </div>
+        <div id="carTouchControls" class="hidden grid-cols-2 gap-3 p-3 bg-slate-900 border-t border-slate-700">
+          <button onclick="steerCar(-1)" class="bubbly-btn py-3.5 rounded-2xl bg-amber-400 active:bg-amber-300 text-slate-950 font-display font-bold text-lg shadow-md">
+            ⬅️ Left
+          </button>
+          <button onclick="steerCar(1)" class="bubbly-btn py-3.5 rounded-2xl bg-amber-400 active:bg-amber-300 text-slate-950 font-display font-bold text-lg shadow-md">
+            Right ➡️
+          </button>
+        </div>
+      </div>
+
+      <!-- VIEW 3: PLUSHIE POT POP GRID MINI-GAME -->
+      <div id="arcadePopView" class="hidden flex-1 flex-col items-center justify-between p-4 bg-gradient-to-b from-amber-50 to-emerald-100">
+        <div class="w-full flex items-center justify-between bg-white px-4 py-2 rounded-2xl shadow-xs">
+          <span class="font-display font-bold text-rose-600 text-sm">⏱️ Time: <span id="popTimeLeft">25</span>s</span>
+          <span class="font-display font-bold text-emerald-700 text-sm">🔥 Combo: <span id="popCombo">0</span>x</span>
+        </div>
+
+        <div id="popGrid" class="grid grid-cols-3 gap-3 w-full max-w-xs my-auto"></div>
+
+        <p class="text-xs font-bold text-emerald-900/70">Tap Peace (🍏) & Fluffy (🐱)! Avoid Grumpy Bugs (🪲)!</p>
+      </div>
+
+      <!-- GAME OVER / REWARD OVERLAY -->
+      <div id="arcadeResultOverlay" class="hidden absolute inset-0 z-30 bg-slate-950/65 backdrop-blur-xs flex items-center justify-center p-5">
+        <div class="bg-white rounded-3xl p-6 max-w-xs w-full text-center shadow-2xl border-4 border-amber-300 pop-in">
+          <div class="text-5xl mb-2">🏆</div>
+          <h3 class="font-display font-bold text-2xl text-slate-900">Awesome Run!</h3>
+          <p class="text-sm font-bold text-slate-500 mt-1">Final Score: <span id="resultScoreText" class="text-emerald-600">0</span></p>
+          <div class="my-4 py-2.5 px-3 rounded-2xl bg-amber-50 border border-amber-200 flex flex-col gap-1">
+            <span class="font-display font-bold text-amber-800 text-base">+<span id="resultCoinsText">0</span> 🪙 Coins</span>
+            <span class="font-display font-bold text-emerald-700 text-xs">+<span id="resultXpText">0</span> ✨ XP</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="backToArcadeMenu()" class="bubbly-btn py-2.5 rounded-2xl bg-slate-200 text-slate-800 font-display font-bold text-sm">
+              Games
+            </button>
+            <button id="replayGameBtn" class="bubbly-btn py-2.5 rounded-2xl bg-gradient-to-r from-emerald-400 to-teal-500 text-white font-display font-bold text-sm shadow-sm">
+              Play Again
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== SETTINGS & LEVEL HELPER MODAL ==================== -->
+  <div id="settingsModal" class="fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-xs hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-5 shadow-2xl border-2 border-slate-100 flex flex-col gap-3">
+      <div class="flex items-center justify-between">
+        <h2 class="font-display font-bold text-xl text-slate-900">⚙️ Settings & Helpers</h2>
+        <button onclick="closeModal('settingsModal')" class="bubbly-btn w-8 h-8 rounded-full bg-slate-200 text-slate-700 font-bold">✕</button>
+      </div>
+
+      <button onclick="toggleSound()" class="bubbly-btn w-full py-2.5 px-4 rounded-2xl bg-slate-100 hover:bg-slate-200 flex items-center justify-between font-display font-bold text-slate-800 text-sm">
+        <span>Sound Effects</span>
+        <span id="settingsSoundLabel">🔊 On</span>
+      </button>
+
+      <button onclick="toggleVoice()" class="bubbly-btn w-full py-2.5 px-4 rounded-2xl bg-sky-50 hover:bg-sky-100 flex items-center justify-between font-display font-bold text-sky-900 text-sm border border-sky-200">
+        <span>Peace Talking Voice</span>
+        <span id="settingsVoiceLabel">🗣️ On</span>
+      </button>
+
+      <div class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 flex flex-col gap-2">
+        <div class="flex items-center justify-between">
+          <span class="font-display font-bold text-emerald-950 text-sm">🌟 Quick Progression Boost</span>
+          <span class="text-xs font-extrabold text-emerald-700">Lv. <span id="settingsLevelDisplay">1</span></span>
+        </div>
+        <p class="text-xs text-emerald-800/80 font-semibold">Boost a level right away to reach Level 10 and unlock Peace's pet <b>Fluffy</b>!</p>
+        <button onclick="boostOneLevel()" class="bubbly-btn w-full py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 text-white font-display font-bold text-xs sm:text-sm shadow-xs">
+          ⬆️ Level Up +1 (& +50 🪙)
+        </button>
+      </div>
+
+      <button onclick="confirmResetSave()" class="bubbly-btn w-full py-2.5 px-4 rounded-2xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-display font-bold text-xs border border-rose-200 mt-1">
+        Reset Game Progress
+      </button>
+      <div id="resetConfirmBox" class="hidden p-3 rounded-2xl bg-rose-100/80 border border-rose-300 flex-col gap-2">
+        <p class="text-[11px] font-extrabold text-rose-900 text-center">Are you sure? This will erase all coins, level, clothes, and Fluffy!</p>
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="cancelResetSave()" class="bubbly-btn py-1.5 rounded-xl bg-white text-slate-700 font-display font-bold text-xs border border-slate-300">
+            Keep Save
+          </button>
+          <button onclick="executeResetSave()" class="bubbly-btn py-1.5 rounded-xl bg-rose-600 text-white font-display font-bold text-xs shadow-xs">
+            Yes, Reset
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== CELEBRATORY LEVEL-UP POPUP ==================== -->
+  <div id="levelUpPopup" class="hidden fixed inset-0 z-50 pointer-events-none items-center justify-center p-4">
+    <div class="bg-white/95 backdrop-blur-md rounded-3xl px-7 py-5 shadow-2xl border-4 border-amber-300 text-center pop-in">
+      <div class="text-4xl mb-1">🎉🌟🎉</div>
+      <div class="font-display font-bold text-2xl text-emerald-900">LEVEL <span id="popupLevelNum">2</span>!</div>
+      <p id="popupLevelMsg" class="text-xs sm:text-sm font-bold text-amber-700 mt-1">+30 🪙 Bonus Coins!</p>
+    </div>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       1. WEB AUDIO SYNTHESIZER & CUTE TALKING VOICE ENGINE
+       ========================================================================== */
+    const AudioEngine = {
+      ctx: null,
+      muted: false,
+      voiceEnabled: true,
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      },
+      playTone(freq, type = 'sine', duration = 0.15, vol = 0.12, slideTo = null) {
+        if (this.muted) return;
+        try {
+          this.init();
+          if (!this.ctx) return;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+          if (slideTo) {
+            osc.frequency.exponentialRampToValueAtTime(slideTo, this.ctx.currentTime + duration);
+          }
+          gain.gain.setValueAtTime(vol, this.ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + duration);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start();
+          osc.stop(this.ctx.currentTime + duration);
+        } catch (e) {}
+      },
+      chirp() {
+        this.playTone(540, 'sine', 0.11, 0.12, 820);
+        setTimeout(() => this.playTone(720, 'sine', 0.13, 0.1, 960), 70);
+      },
+      meow() {
+        this.playTone(640, 'sine', 0.16, 0.11, 860);
+        setTimeout(() => this.playTone(840, 'sine', 0.22, 0.1, 520), 120);
+      },
+      giggle() {
+        [620, 760, 660, 840].forEach((f, i) => {
+          setTimeout(() => this.playTone(f, 'sine', 0.08, 0.11, f * 1.15), i * 65);
+        });
+      },
+      squish() {
+        this.playTone(310, 'triangle', 0.14, 0.14, 540);
+      },
+      munch() {
+        this.playTone(260, 'triangle', 0.08, 0.14, 180);
+        setTimeout(() => this.playTone(320, 'triangle', 0.09, 0.14, 210), 110);
+        setTimeout(() => this.playTone(370, 'sine', 0.12, 0.12, 510), 230);
+      },
+      gulp() {
+        [320, 440, 350, 500, 620].forEach((f, i) => {
+          setTimeout(() => this.playTone(f, 'sine', 0.09, 0.12, f * 1.25), i * 85);
+        });
+      },
+      pottySound() {
+        this.playTone(170, 'sawtooth', 0.18, 0.12, 95);
+        setTimeout(() => this.playTone(145, 'triangle', 0.24, 0.13, 75), 220);
+        setTimeout(() => this.playTone(520, 'sine', 0.16, 0.11, 780), 520);
+      },
+      flushSound() {
+        for (let i = 0; i < 8; i++) {
+          setTimeout(() => {
+            this.playTone(320 + i * 55, 'sine', 0.14, 0.09, 220 + i * 40);
+          }, i * 75);
+        }
+      },
+      bubble() {
+        const base = 420 + Math.random() * 260;
+        this.playTone(base, 'sine', 0.11, 0.1, base * 1.65);
+      },
+      splash() {
+        this.playTone(340, 'sine', 0.25, 0.12, 620);
+        setTimeout(() => this.playTone(480, 'sine', 0.22, 0.1, 790), 90);
+      },
+      coin() {
+        this.playTone(987.77, 'sine', 0.08, 0.11);
+        setTimeout(() => this.playTone(1318.51, 'sine', 0.16, 0.11), 65);
+      },
+      chime() {
+        [523.25, 659.25, 783.99, 1046.5].forEach((n, i) => {
+          setTimeout(() => this.playTone(n, 'sine', 0.22, 0.11), i * 65);
+        });
+      },
+      bonk() {
+        this.playTone(190, 'sawtooth', 0.18, 0.1, 95);
+      },
+      speak(text) {
+        if (this.muted || !this.voiceEnabled) return;
+        const cleanText = text.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, '').trim();
+        if (!cleanText) return;
+
+        // Animate Peace's mouth talking
+        triggerTemporaryExpression('talk', 'peace-talk', Math.min(2600, Math.max(900, cleanText.length * 65)));
+
+        if ('speechSynthesis' in window) {
+          try {
+            window.speechSynthesis.cancel();
+            const utter = new SpeechSynthesisUtterance(cleanText);
+            utter.pitch = 1.68; // Cute high-pitched plushie voice
+            utter.rate = 1.08;
+            utter.volume = 0.95;
+            window.speechSynthesis.speak(utter);
+            return;
+          } catch (e) {}
+        }
+        // Fallback cute babble tones if SpeechSynthesis unavailable
+        [580, 720, 640, 800, 690].forEach((f, idx) => {
+          setTimeout(() => this.playTone(f, 'sine', 0.08, 0.09, f * 1.1), idx * 75);
+        });
+      }
+    };
+
+    function toggleSound() {
+      AudioEngine.muted = !AudioEngine.muted;
+      document.getElementById('settingsSoundLabel').textContent = AudioEngine.muted ? '🔇 Off' : '🔊 On';
+      if (!AudioEngine.muted) AudioEngine.chirp();
+    }
+
+    function toggleVoice() {
+      AudioEngine.voiceEnabled = !AudioEngine.voiceEnabled;
+      document.getElementById('settingsVoiceLabel').textContent = AudioEngine.voiceEnabled ? '🗣️ On' : '🤐 Off';
+      if (AudioEngine.voiceEnabled) speakAndShow("Yay! My voice is back on!");
+    }
+
+    /* ==========================================================================
+       2. EXPANDED CATALOG DATA (FOODS, DRINKS/JUICES, CLOTHES & FLUFFY)
+       ========================================================================== */
+    const CONSUMABLE_CATALOG = [
+      // DRINKS (Water & Juices)
+      { id: 'water', category: 'drinks', name: 'Pure Spring Water', price: 6, icon: '💧', hunger: 2, thirst: 28, toiletCost: 14, happy: 6, energy: 6, desc: 'Cool & super hydrating!' },
+      { id: 'applejuice', category: 'drinks', name: 'Fresh Apple Juice', price: 12, icon: '🧃', hunger: 6, thirst: 26, toiletCost: 15, happy: 14, energy: 8, desc: 'Sweet orchard apple juice' },
+      { id: 'orangejuice', category: 'drinks', name: 'Sunny Orange Juice', price: 14, icon: '🍊', hunger: 6, thirst: 28, toiletCost: 15, happy: 15, energy: 10, desc: 'Vitamin C morning boost' },
+      { id: 'watermelonjuice', category: 'drinks', name: 'Watermelon Juice', price: 16, icon: '🍉', hunger: 8, thirst: 32, toiletCost: 16, happy: 16, energy: 8, desc: 'Chilled summer splash!' },
+      { id: 'mangosmoothie', category: 'drinks', name: 'Mango Smoothie', price: 20, icon: '🥭', hunger: 12, thirst: 25, toiletCost: 14, happy: 18, energy: 12, desc: 'Thick tropical blend' },
+      { id: 'milkshake', category: 'drinks', name: 'Strawberry Shake', price: 24, icon: '🥤', hunger: 14, thirst: 24, toiletCost: 14, happy: 22, energy: 10, desc: 'Creamy pink milkshake' },
+      { id: 'bobatea', category: 'drinks', name: 'Brown Sugar Boba', price: 26, icon: '🧋', hunger: 12, thirst: 26, toiletCost: 15, happy: 24, energy: 14, desc: 'Chewy tapioca pearls!' },
+      { id: 'hotcocoa', category: 'drinks', name: 'Marshmallow Cocoa', price: 22, icon: '☕', hunger: 10, thirst: 22, toiletCost: 12, happy: 20, energy: 16, desc: 'Warm cozy chocolate mug' },
+
+      // FOODS
+      { id: 'apple', category: 'food', name: 'Crisp Red Apple', price: 10, icon: '🍎', hunger: 18, thirst: 5, toiletCost: 10, happy: 8, energy: 5, desc: 'Crunchy & healthy!' },
+      { id: 'pancakes', category: 'food', name: 'Syrup Pancakes', price: 18, icon: '🥞', hunger: 26, thirst: -4, toiletCost: 14, happy: 16, energy: 12, desc: 'Fluffy golden stack' },
+      { id: 'fries', category: 'food', name: 'Crispy French Fries', price: 15, icon: '🍟', hunger: 20, thirst: -6, toiletCost: 12, happy: 15, energy: 6, desc: 'Salty golden fries' },
+      { id: 'burger', category: 'food', name: 'Double Cheeseburger', price: 24, icon: '🍔', hunger: 34, thirst: -5, toiletCost: 18, happy: 18, energy: 10, desc: 'Juicy deluxe burger' },
+      { id: 'pizza', category: 'food', name: 'Pepperoni Pizza', price: 22, icon: '🍕', hunger: 28, thirst: -4, toiletCost: 15, happy: 16, energy: 8, desc: 'Hot melty cheese slice' },
+      { id: 'taco', category: 'food', name: 'Crunchy Taco', price: 19, icon: '🌮', hunger: 24, thirst: -3, toiletCost: 14, happy: 15, energy: 8, desc: 'Loaded fiesta taco' },
+      { id: 'ramen', category: 'food', name: 'Cozy Ramen Bowl', price: 28, icon: '🍜', hunger: 34, thirst: 10, toiletCost: 18, happy: 18, energy: 12, desc: 'Steamy noodle soup' },
+      { id: 'sushi', category: 'food', name: 'Salmon Sushi Roll', price: 25, icon: '🍣', hunger: 24, thirst: 2, toiletCost: 12, happy: 16, energy: 10, desc: 'Fresh bite-sized rolls' },
+      { id: 'donut', category: 'food', name: 'Sprinkle Donut', price: 16, icon: '🍩', hunger: 16, thirst: -4, toiletCost: 10, happy: 20, energy: 8, desc: 'Pink glazed sweetness' },
+      { id: 'cake', category: 'food', name: 'Strawberry Cake', price: 30, icon: '🍰', hunger: 22, thirst: -2, toiletCost: 14, happy: 26, energy: 12, desc: 'Soft cream shortcake' },
+      { id: 'icecream', category: 'food', name: 'Ice Cream Cone', price: 18, icon: '🍦', hunger: 14, thirst: 6, toiletCost: 10, happy: 22, energy: 6, desc: 'Chilly vanilla swirl' },
+      { id: 'chili', category: 'food', name: 'Fire Chili Pepper', price: 15, icon: '🌶️', hunger: 12, thirst: -12, toiletCost: 16, happy: 14, energy: 25, spicy: true, desc: 'Whoa! Makes Peace thirsty!' }
+    ];
+
+    const CLOTHES_CATALOG = [
+      // HATS
+      { id: 'sproutcap', name: 'Sprout Cap', slot: 'hat', price: 0, icon: '🧢', desc: 'Sporty green cap' },
+      { id: 'crown', name: 'Royal Gold Crown', slot: 'hat', price: 65, icon: '👑', desc: 'King/Queen of Plushies' },
+      { id: 'wizard', name: 'Starry Wizard Hat', slot: 'hat', price: 75, icon: '🧙', desc: 'Cozy plushie magic' },
+      { id: 'headphones', name: 'Gamer Headphones', slot: 'hat', price: 55, icon: '🎧', desc: 'Lo-fi chill beats' },
+      { id: 'chefhat', name: 'Master Chef Hat', slot: 'hat', price: 50, icon: '👨‍🍳', desc: 'Ready to bake!' },
+      { id: 'cowboy', name: 'Sheriff Cowboy Hat', slot: 'hat', price: 60, icon: '🤠', desc: 'Yeehaw partner!' },
+      { id: 'bunnyears', name: 'Fluffy Bunny Ears', slot: 'hat', price: 55, icon: '🐰', desc: 'Super cute pink ears' },
+      { id: 'pirate', name: 'Captain Pirate Hat', slot: 'hat', price: 70, icon: '🏴‍☠️', desc: 'Ahoy matey!' },
+
+      // GLASSES
+      { id: 'shades', name: 'Cool Shades', slot: 'glasses', price: 40, icon: '🕶️', desc: 'Too cool for school' },
+      { id: 'starglasses', name: 'Star Glasses', slot: 'glasses', price: 55, icon: '🤩', desc: 'Superstar sparkle' },
+      { id: 'monocle', name: 'Golden Monocle', slot: 'glasses', price: 45, icon: '🧐', desc: 'Very distinguished' },
+      { id: 'heartglasses', name: 'Pink Heart Glasses', slot: 'glasses', price: 50, icon: '😍', desc: 'Lovey-dovey lenses' },
+      { id: 'nerdglasses', name: 'Smart Specs', slot: 'glasses', price: 35, icon: '🤓', desc: 'Big brain Peace' },
+      { id: 'vrvisor', name: 'Cyber VR Visor', slot: 'glasses', price: 80, icon: '🥽', desc: 'Future neon goggles' },
+
+      // OUTFITS / BODY CLOTHES
+      { id: 'bowtie', name: 'Dapper Bowtie', slot: 'outfit', price: 0, icon: '🎀', desc: 'Cute red ribbon bow' },
+      { id: 'hoodie', name: 'Pastel Pink Hoodie', slot: 'outfit', price: 60, icon: '🧥', desc: 'Warm knitted hoodie' },
+      { id: 'overalls', name: 'Denim Overalls', slot: 'outfit', price: 70, icon: '👖', desc: 'Classic gardener outfit' },
+      { id: 'cape', name: 'Superhero Cape', slot: 'outfit', price: 85, icon: '🦸', desc: 'Captain Peace!' },
+      { id: 'scarf', name: 'Cozy Winter Scarf', slot: 'outfit', price: 45, icon: '🧣', desc: 'Snuggly neck warmer' },
+      { id: 'tuxedo', name: 'Fancy Tuxedo Suit', slot: 'outfit', price: 90, icon: '🤵', desc: 'Black tie formal suit' },
+      { id: 'astronaut', name: 'Space Astronaut Suit', slot: 'outfit', price: 110, icon: '👨‍🚀', desc: 'Ready for the moon!' },
+      { id: 'ninja', name: 'Shadow Ninja Outfit', slot: 'outfit', price: 85, icon: '🥷', desc: 'Stealthy mint ninja' },
+      { id: 'jersey', name: 'Champion Jersey', slot: 'outfit', price: 65, icon: '⚽', desc: 'Goal scorer #10!' }
+    ];
+
+    const DEFAULT_STATE = {
+      hunger: 75,
+      thirst: 70,
+      toilet: 85, // 100 = empty bladder/bowels; low = needs to poo!
+      clean: 90,
+      energy: 80,
+      coins: 150,
+      xp: 20,
+      level: 1,
+      room: 'living',
+      lightsOff: false,
+      soapLevel: 0,
+      hasFluffy: false,
+      pantry: {
+        water: 3,
+        applejuice: 2,
+        apple: 2,
+        burger: 1,
+        cake: 1
+      },
+      equipped: {
+        hat: null,
+        glasses: null,
+        outfit: 'bowtie'
+      },
+      ownedClothes: ['sproutcap', 'bowtie'],
+      lastSavedAt: Date.now()
+    };
+
+    const PRIMARY_SAVE_KEY = 'pet_peace_tom_v3';
+    const BACKUP_SAVE_KEY = 'pet_peace_backup_v3';
+    const WINDOW_NAME_PREFIX = 'PET_PEACE_SAVE_V3:';
+
+    let state = loadState();
+    let saveBadgeTimeout = null;
+
+    function showSavedIndicator(customLabel = 'Saved ✓') {
+      const badge = document.getElementById('saveStatusBadge');
+      if (!badge) return;
+      badge.textContent = customLabel;
+      badge.classList.remove('opacity-40');
+      badge.classList.add('opacity-100', 'bg-emerald-100', 'text-emerald-800', 'border-emerald-300');
+      clearTimeout(saveBadgeTimeout);
+      saveBadgeTimeout = setTimeout(() => {
+        badge.textContent = 'Saved ✓';
+        badge.classList.remove('bg-emerald-100', 'text-emerald-800', 'border-emerald-300');
+        badge.classList.add('bg-teal-50', 'text-teal-700', 'border-teal-200');
+      }, 1500);
+    }
+
+    function normalizeAndClampState(parsed) {
+      const merged = {
+        ...DEFAULT_STATE,
+        ...(parsed || {}),
+        pantry: { ...DEFAULT_STATE.pantry, ...((parsed && parsed.pantry) || {}) },
+        equipped: { ...DEFAULT_STATE.equipped, ...((parsed && parsed.equipped) || {}) },
+        ownedClothes: Array.isArray(parsed && parsed.ownedClothes)
+          ? Array.from(new Set([...DEFAULT_STATE.ownedClothes, ...parsed.ownedClothes]))
+          : [...DEFAULT_STATE.ownedClothes]
+      };
+
+      merged.hunger = clamp(Number.isFinite(merged.hunger) ? merged.hunger : DEFAULT_STATE.hunger);
+      merged.thirst = clamp(Number.isFinite(merged.thirst) ? merged.thirst : DEFAULT_STATE.thirst);
+      merged.toilet = clamp(Number.isFinite(merged.toilet) ? merged.toilet : DEFAULT_STATE.toilet);
+      merged.clean = clamp(Number.isFinite(merged.clean) ? merged.clean : DEFAULT_STATE.clean);
+      merged.energy = clamp(Number.isFinite(merged.energy) ? merged.energy : DEFAULT_STATE.energy);
+      merged.coins = Math.max(0, Math.floor(Number.isFinite(merged.coins) ? merged.coins : DEFAULT_STATE.coins));
+      merged.level = Math.max(1, Math.floor(Number.isFinite(merged.level) ? merged.level : DEFAULT_STATE.level));
+      merged.xp = Math.max(0, Math.floor(Number.isFinite(merged.xp) ? merged.xp : 0));
+      merged.soapLevel = clamp(Number.isFinite(merged.soapLevel) ? merged.soapLevel : 0);
+      merged.hasFluffy = Boolean(merged.hasFluffy);
+      merged.lightsOff = Boolean(merged.lightsOff);
+      merged.room = ['living', 'kitchen', 'bathroom', 'bedroom'].includes(merged.room) ? merged.room : 'living';
+      merged.lastSavedAt = Number.isFinite(merged.lastSavedAt) ? merged.lastSavedAt : Date.now();
+      return merged;
+    }
+
+    function applyOfflineDecay(loadedState) {
+      const now = Date.now();
+      const elapsedMs = Math.max(0, now - (loadedState.lastSavedAt || now));
+      // Cap simulated away time to 6 hours so returning after days feels natural, not punishing
+      const cappedSeconds = Math.min(elapsedMs / 1000, 6 * 3600);
+      const decaySteps = Math.floor(cappedSeconds / 18); // 1 gentle tick per 18s away
+
+      if (decaySteps > 0) {
+        const sleepingAway = loadedState.room === 'bedroom' && loadedState.lightsOff;
+        if (sleepingAway) {
+          loadedState.energy = clamp(loadedState.energy + Math.min(35, decaySteps * 1.5));
+          loadedState.hunger = clamp(loadedState.hunger - Math.min(25, decaySteps * 0.4));
+          loadedState.thirst = clamp(loadedState.thirst - Math.min(30, decaySteps * 0.5));
+        } else {
+          loadedState.hunger = clamp(loadedState.hunger - Math.min(45, decaySteps * 0.8));
+          loadedState.thirst = clamp(loadedState.thirst - Math.min(50, decaySteps * 1.0));
+          loadedState.clean = clamp(loadedState.clean - Math.min(40, decaySteps * 0.6));
+          loadedState.energy = clamp(loadedState.energy - Math.min(45, decaySteps * 0.7));
+        }
+      }
+      loadedState.lastSavedAt = now;
+      return loadedState;
+    }
+
+    function readRawSavePayload(raw) {
+      if (!raw || typeof raw !== 'string') return null;
+      const candidate = raw.startsWith(WINDOW_NAME_PREFIX)
+        ? raw.slice(WINDOW_NAME_PREFIX.length)
+        : raw;
+      const parsed = JSON.parse(candidate);
+      return parsed && typeof parsed === 'object' ? parsed : null;
+    }
+
+    function loadState() {
+      let parsed = null;
+      try {
+        const primary = localStorage.getItem(PRIMARY_SAVE_KEY);
+        parsed = readRawSavePayload(primary);
+      } catch (e) {}
+
+      if (!parsed) {
+        try {
+          const backup = localStorage.getItem(BACKUP_SAVE_KEY);
+          parsed = readRawSavePayload(backup);
+        } catch (e) {}
+      }
+
+      if (!parsed) {
+        try {
+          if (typeof window.name === 'string' && window.name.startsWith(WINDOW_NAME_PREFIX)) {
+            parsed = readRawSavePayload(window.name);
+          }
+        } catch (e) {}
+      }
+
+      if (parsed) {
+        const normalized = normalizeAndClampState(parsed);
+        return applyOfflineDecay(normalized);
+      }
+
+      const fresh = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      fresh.lastSavedAt = Date.now();
+      return fresh;
+    }
+
+    function saveState(forceIndicator = true) {
+      try {
+        state.lastSavedAt = Date.now();
+        const serialized = JSON.stringify(state);
+        try {
+          localStorage.setItem(PRIMARY_SAVE_KEY, serialized);
+        } catch (e) {}
+        try {
+          localStorage.setItem(BACKUP_SAVE_KEY, serialized);
+        } catch (e) {}
+        try {
+          window.name = WINDOW_NAME_PREFIX + serialized;
+        } catch (e) {}
+        if (forceIndicator) showSavedIndicator('Saved ✓');
+      } catch (e) {}
+    }
+
+    function clamp(val, min = 0, max = 100) {
+      return Math.max(min, Math.min(max, Math.round(val)));
+    }
+
+    /* ==========================================================================
+       3. TALKING SYSTEM (PEACE TELLS YOU WHAT HE WANTS!)
+       ========================================================================== */
+    let speechTimeout = null;
+    let lastAutoSpeakTime = 0;
+
+    function setSpeech(msg, shouldSpeakOutLoud = false) {
+      const bubble = document.getElementById('speechBubble');
+      const txtEl = document.getElementById('speechText');
+      if (txtEl) txtEl.textContent = msg;
+
+      bubble.classList.remove('scale-100');
+      bubble.classList.add('scale-105');
+      clearTimeout(speechTimeout);
+      speechTimeout = setTimeout(() => {
+        bubble.classList.remove('scale-105');
+        bubble.classList.add('scale-100');
+      }, 240);
+
+      if (shouldSpeakOutLoud) {
+        AudioEngine.speak(msg);
+      }
+    }
+
+    function speakAndShow(msg) {
+      setSpeech(msg, true);
+    }
+
+    function getPeaceStatusMessage() {
+      if (state.room === 'bedroom' && state.lightsOff) {
+        return 'Zzz... I am sleeping so cozy... 💤';
+      }
+      if (state.toilet <= 35) {
+        return 'Oh no! I really need to go poo in the toilet! 🚽';
+      }
+      if (state.thirst <= 35) {
+        return 'I am thirsty! Can I drink some water or juice please? 🧃💧';
+      }
+      if (state.hunger <= 35) {
+        return 'My tummy is rumbling! I want to eat some yummy food! 🍔🍎';
+      }
+      if (state.energy <= 30) {
+        return 'Yawn... I am getting sleepy! Can we go to bed? 😴';
+      }
+      if (state.clean <= 35) {
+        return 'I feel sticky! Can I take a bubbly bath? 🛁🫧';
+      }
+      const happyLines = [
+        'I feel super happy! Let us play in the Arcade or dress up! 💚',
+        state.hasFluffy ? 'Fluffy and I love hanging out with you! 🐱🍏' : 'Reach Level 10 so I can adopt Fluffy! 🐱',
+        'I am Peace! Tap my belly, head, or cheeks! 🌱'
+      ];
+      return happyLines[Math.floor(Math.random() * happyLines.length)];
+    }
+
+    function speakCurrentNeed() {
+      const msg = getPeaceStatusMessage();
+      speakAndShow(msg);
+    }
+
+    function checkAndAnnounceLowNeeds(forceSpeak = false) {
+      const now = Date.now();
+      if (!forceSpeak && now - lastAutoSpeakTime < 22000) return;
+
+      if (state.room === 'bedroom' && state.lightsOff) return;
+
+      let urgentMsg = null;
+      if (state.toilet <= 30) {
+        urgentMsg = 'Excuse me! I need to go poo in the toilet! 🚽';
+      } else if (state.thirst <= 30) {
+        urgentMsg = 'I am thirsty! Water or juice please! 💧🧃';
+      } else if (state.hunger <= 30) {
+        urgentMsg = 'I am hungry! I want to eat! 🍎🍔';
+      } else if (state.energy <= 25) {
+        urgentMsg = 'I am sleepy! Time for bed! 💤';
+      }
+
+      if (urgentMsg) {
+        lastAutoSpeakTime = now;
+        speakAndShow(urgentMsg);
+      }
+    }
+
+    function openTalkModal() {
+      openModal('talkModal');
+    }
+
+    function peaceSayAndClose(line) {
+      closeModal('talkModal');
+      speakAndShow(line);
+    }
+
+    function askPeaceHowHeFeels() {
+      closeModal('talkModal');
+      speakCurrentNeed();
+    }
+
+    function speakCustomInput() {
+      const input = document.getElementById('customTalkInput');
+      const val = input.value.trim();
+      if (!val) return;
+      input.value = '';
+      closeModal('talkModal');
+      speakAndShow(val);
+    }
+
+    /* ==========================================================================
+       4. LEVELING & XP PROGRESSION
+       ========================================================================== */
+    function gainXP(amount) {
+      state.xp += amount;
+      let leveledUp = false;
+      while (state.xp >= getXpNeeded(state.level)) {
+        state.xp -= getXpNeeded(state.level);
+        state.level += 1;
+        state.coins += 30;
+        leveledUp = true;
+      }
+      if (leveledUp) {
+        AudioEngine.chime();
+        showLevelUpPopup(state.level);
+        spawnBurstParticles('🎉', 12);
+      }
+    }
+
+    function getXpNeeded(lvl) {
+      return lvl * 100;
+    }
+
+    function boostOneLevel() {
+      state.level += 1;
+      state.xp = 15;
+      state.coins += 50;
+      AudioEngine.chime();
+      showLevelUpPopup(state.level);
+      updateUI();
+      const sLvl = document.getElementById('settingsLevelDisplay');
+      if (sLvl) sLvl.textContent = state.level;
+    }
+
+    function showLevelUpPopup(newLvl) {
+      const popup = document.getElementById('levelUpPopup');
+      document.getElementById('popupLevelNum').textContent = newLvl;
+      const msgEl = document.getElementById('popupLevelMsg');
+      if (newLvl === 10 && !state.hasFluffy) {
+        msgEl.textContent = '🐱 FLUFFY IS UNLOCKED IN THE PET SHOP! (+30 🪙)';
+        document.getElementById('petNewBadge').classList.remove('hidden');
+        speakAndShow('Yay! Level 10! We can adopt Fluffy now!');
+      } else {
+        msgEl.textContent = '+30 🪙 Bonus Coins Earned!';
+      }
+      popup.classList.remove('hidden');
+      popup.classList.add('flex');
+      setTimeout(() => {
+        popup.classList.add('hidden');
+        popup.classList.remove('flex');
+      }, 2400);
+    }
+
+    /* ==========================================================================
+       5. HUD, 5 CIRCULAR RINGS & CHARACTER RENDERING
+       ========================================================================== */
+    function updateUI() {
+      updateRing('ringHunger', 'hungerVal', state.hunger, '#f43f5e', '#ffe4e6');
+      updateRing('ringThirst', 'thirstVal', state.thirst, '#06b6d4', '#cffafe');
+      updateRing('ringToilet', 'toiletVal', state.toilet, '#a855f7', '#f3e8ff');
+      updateRing('ringClean', 'cleanVal', state.clean, '#0ea5e9', '#e0f2fe');
+      updateRing('ringEnergy', 'energyVal', state.energy, '#6366f1', '#e0e7ff');
+
+      document.getElementById('coinCount').textContent = state.coins;
+      const shopCoin = document.getElementById('shopCoinDisplay');
+      if (shopCoin) shopCoin.textContent = state.coins;
+
+      document.getElementById('levelNumDisplay').textContent = state.level;
+      const settingsLvl = document.getElementById('settingsLevelDisplay');
+      if (settingsLvl) settingsLvl.textContent = state.level;
+
+      const needed = getXpNeeded(state.level);
+      const pct = Math.min(100, (state.xp / needed) * 100);
+      document.getElementById('xpBar').style.width = `${pct}%`;
+      document.getElementById('xpText').textContent = `${state.xp} / ${needed} XP`;
+
+      // Fluffy visibility
+      const fluffyBox = document.getElementById('fluffyContainer');
+      const fluffyTag = document.getElementById('fluffyMiniTag');
+      if (state.hasFluffy) {
+        fluffyBox.classList.remove('hidden');
+        fluffyBox.classList.add('flex');
+        fluffyTag.classList.remove('hidden');
+      } else {
+        fluffyBox.classList.add('hidden');
+        fluffyBox.classList.remove('flex');
+        fluffyTag.classList.add('hidden');
+      }
+
+      // Bathroom Toilet visibility
+      const toiletProp = document.getElementById('bathroomToiletProp');
+      if (state.room === 'bathroom') {
+        toiletProp.classList.remove('hidden');
+        toiletProp.classList.add('flex');
+      } else {
+        toiletProp.classList.add('hidden');
+        toiletProp.classList.remove('flex');
+      }
+
+      // Blankets if sleeping
+      const isSleeping = (state.room === 'bedroom' && state.lightsOff);
+      document.getElementById('peaceBlanket').classList.toggle('hidden', !isSleeping);
+      document.getElementById('fluffyBlanket').classList.toggle('hidden', !(isSleeping && state.hasFluffy));
+
+      updatePeaceExpression();
+      renderClothesOnPeace();
+      renderSoapAndDirt();
+      saveState();
+    }
+
+    function updateRing(ringId, textId, value, color, bg) {
+      const ring = document.getElementById(ringId);
+      const txt = document.getElementById(textId);
+      if (ring) {
+        ring.style.background = `conic-gradient(${color} ${value}%, ${bg} 0)`;
+        ring.classList.toggle('need-alert', value <= 30);
+      }
+      if (txt) txt.textContent = `${value}%`;
+    }
+
+    let expressionOverride = null;
+    let expressionTimer = null;
+
+    function triggerTemporaryExpression(expr, animClass, duration = 850) {
+      expressionOverride = expr;
+      const svg = document.getElementById('peaceSvg');
+      svg.classList.remove('peace-idle', 'peace-sleep', 'peace-happy', 'peace-squish', 'peace-flip', 'peace-munch', 'peace-spicy', 'peace-strain', 'peace-talk');
+      void svg.offsetWidth;
+      if (animClass) svg.classList.add(animClass);
+
+      updatePeaceExpression();
+
+      clearTimeout(expressionTimer);
+      expressionTimer = setTimeout(() => {
+        expressionOverride = null;
+        svg.classList.remove('peace-happy', 'peace-squish', 'peace-flip', 'peace-munch', 'peace-spicy', 'peace-strain', 'peace-talk');
+        updatePeaceExpression();
+      }, duration);
+    }
+
+    function updatePeaceExpression() {
+      const svg = document.getElementById('peaceSvg');
+      const eyesOpen = document.getElementById('eyesOpen');
+      const eyesHappy = document.getElementById('eyesHappy');
+      const eyesStrain = document.getElementById('eyesStrain');
+      const eyesSleep = document.getElementById('eyesSleep');
+      const mouthSmile = document.getElementById('mouthSmile');
+      const mouthOpen = document.getElementById('mouthOpen');
+      const mouthWavy = document.getElementById('mouthWavy');
+
+      [eyesOpen, eyesHappy, eyesStrain, eyesSleep, mouthSmile, mouthOpen, mouthWavy].forEach(el => el.classList.add('hidden'));
+
+      const isSleeping = (state.room === 'bedroom' && state.lightsOff);
+
+      if (!expressionOverride) {
+        svg.classList.remove('peace-idle', 'peace-sleep');
+        svg.classList.add(isSleeping ? 'peace-sleep' : 'peace-idle');
+      }
+
+      const isUncomfortable = (state.hunger <= 30 || state.thirst <= 30 || state.toilet <= 30 || state.energy <= 25);
+      const mode = expressionOverride || (isSleeping ? 'sleep' : (isUncomfortable ? 'sad' : 'normal'));
+
+      if (mode === 'sleep') {
+        eyesSleep.classList.remove('hidden');
+        mouthSmile.classList.remove('hidden');
+      } else if (mode === 'strain') {
+        eyesStrain.classList.remove('hidden');
+        mouthWavy.classList.remove('hidden');
+      } else if (mode === 'happy' || mode === 'munch' || mode === 'talk') {
+        eyesHappy.classList.remove('hidden');
+        mouthOpen.classList.remove('hidden');
+      } else if (mode === 'spicy') {
+        eyesOpen.classList.remove('hidden');
+        mouthOpen.classList.remove('hidden');
+      } else if (mode === 'sad') {
+        eyesOpen.classList.remove('hidden');
+        mouthWavy.classList.remove('hidden');
+      } else {
+        eyesOpen.classList.remove('hidden');
+        mouthSmile.classList.remove('hidden');
+      }
+    }
+
+    /* ==========================================================================
+       6. TOILET / POO MECHANIC IN THE BATHROOM
+       ========================================================================== */
+    let isUsingToilet = false;
+
+    function goToToiletRoom() {
+      switchRoom('bathroom');
+      if (state.toilet <= 75) {
+        useToilet();
+      } else {
+        speakAndShow('Here is my shiny toilet! Tap it whenever I need to go poo! 🚽');
+      }
+    }
+
+    function useToilet() {
+      if (isUsingToilet) return;
+      if (state.toilet >= 95) {
+        speakAndShow("I don't need to go poo right now! Feed me or give me juice first! 🧃");
+        return;
+      }
+
+      isUsingToilet = true;
+      const peaceBox = document.getElementById('peaceContainer');
+      const curtain = document.getElementById('toiletPrivacyCurtain');
+      const swirl = document.getElementById('toiletFlushSwirl');
+
+      // Move Peace onto the Toilet Seat on the left
+      peaceBox.style.transform = 'translate(-78px, -18px) scale(0.88)';
+      curtain.classList.remove('hidden');
+      triggerTemporaryExpression('strain', 'peace-strain', 1700);
+      setSpeech('Hnnng... going poo in the toilet... 🚽🧻', true);
+      AudioEngine.pottySound();
+
+      // Step 2: Relief & Flush Swirl!
+      setTimeout(() => {
+        curtain.classList.add('hidden');
+        swirl.classList.remove('hidden');
+        AudioEngine.flushSound();
+        triggerTemporaryExpression('happy', 'peace-happy', 950);
+        spawnBurstParticles('✨', 8);
+        setSpeech('Ahhhh! All done and flushed! So much better!! 🌟', true);
+      }, 1750);
+
+      // Step 3: Return Peace to center & reward coins/XP
+      setTimeout(() => {
+        swirl.classList.add('hidden');
+        peaceBox.style.transform = '';
+        state.toilet = 100;
+        state.happy = clamp(state.happy + 12);
+        state.coins += 10;
+        gainXP(18);
+        isUsingToilet = false;
+        updateUI();
+        renderContextTray();
+      }, 2800);
+    }
+
+    /* ==========================================================================
+       7. WEARABLE CLOTHES & ACCESSORIES RENDERER (23 ITEMS!)
+       ========================================================================== */
+    function renderClothesOnPeace() {
+      const hatSlot = document.getElementById('hatSlot');
+      const glassesSlot = document.getElementById('glassesSlot');
+      const outfitSlot = document.getElementById('outfitSlot');
+      const backOutfitSlot = document.getElementById('backOutfitSlot');
+
+      // --- HATS ---
+      const hat = state.equipped.hat;
+      if (hat === 'sproutcap') {
+        hatSlot.innerHTML = `
+          <g transform="translate(0, 2)">
+            <path d="M 96 104 C 102 74, 198 74, 204 104 Z" fill="#10b981" stroke="#065f46" stroke-width="2"/>
+            <path d="M 102 103 Q 155 114, 218 105 C 214 96, 170 95, 102 103 Z" fill="#059669" stroke="#065f46" stroke-width="2"/>
+          </g>`;
+      } else if (hat === 'crown') {
+        hatSlot.innerHTML = `
+          <g transform="translate(112, 46)">
+            <path d="M 6 46 L 2 14 L 22 30 L 38 8 L 54 30 L 74 14 L 70 46 Z" fill="#fbbf24" stroke="#b45309" stroke-width="2" stroke-linejoin="round"/>
+            <circle cx="38" cy="28" r="4" fill="#f43f5e"/>
+            <circle cx="18" cy="34" r="3" fill="#38bdf8"/>
+            <circle cx="58" cy="34" r="3" fill="#38bdf8"/>
+          </g>`;
+      } else if (hat === 'wizard') {
+        hatSlot.innerHTML = `
+          <g transform="translate(115, 28) rotate(-12)">
+            <ellipse cx="35" cy="66" rx="46" ry="12" fill="#4f46e5" stroke="#312e81" stroke-width="2"/>
+            <path d="M 6 64 L 35 4 L 64 64 Z" fill="#6366f1" stroke="#312e81" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M 11 55 Q 35 61, 59 55" fill="none" stroke="#fbbf24" stroke-width="4"/>
+            <text x="27" y="40" font-size="14" fill="#fde047">★</text>
+          </g>`;
+      } else if (hat === 'headphones') {
+        hatSlot.innerHTML = `
+          <g>
+            <path d="M 62 150 C 56 76, 244 76, 238 150" fill="none" stroke="#334155" stroke-width="8" stroke-linecap="round"/>
+            <rect x="48" y="132" width="18" height="38" rx="9" fill="#f43f5e" stroke="#881337" stroke-width="2"/>
+            <rect x="234" y="132" width="18" height="38" rx="9" fill="#f43f5e" stroke="#881337" stroke-width="2"/>
+          </g>`;
+      } else if (hat === 'chefhat') {
+        hatSlot.innerHTML = `
+          <g transform="translate(106, 36)">
+            <rect x="14" y="44" width="60" height="16" rx="4" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+            <path d="M 12 46 C -4 34, 8 10, 28 16 C 34 2, 54 2, 60 16 C 80 10, 92 34, 76 46 Z" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+          </g>`;
+      } else if (hat === 'cowboy') {
+        hatSlot.innerHTML = `
+          <g transform="translate(86, 48)">
+            <ellipse cx="64" cy="46" rx="62" ry="13" fill="#92400e" stroke="#451a03" stroke-width="2"/>
+            <path d="M 28 45 C 30 14, 52 16, 64 24 C 76 16, 98 14, 100 45 Z" fill="#b45309" stroke="#451a03" stroke-width="2"/>
+            <path d="M 30 40 Q 64 46, 98 40" fill="none" stroke="#fbbf24" stroke-width="4"/>
+          </g>`;
+      } else if (hat === 'bunnyears') {
+        hatSlot.innerHTML = `
+          <g>
+            <ellipse cx="116" cy="54" rx="14" ry="38" transform="rotate(-14 116 54)" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+            <ellipse cx="116" cy="56" rx="7" ry="26" transform="rotate(-14 116 56)" fill="#f472b6"/>
+            <ellipse cx="184" cy="54" rx="14" ry="38" transform="rotate(14 184 54)" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+            <ellipse cx="184" cy="56" rx="7" ry="26" transform="rotate(14 184 56)" fill="#f472b6"/>
+          </g>`;
+      } else if (hat === 'pirate') {
+        hatSlot.innerHTML = `
+          <g transform="translate(84, 42)">
+            <path d="M 10 52 Q 66 4, 122 52 Q 66 64, 10 52 Z" fill="#18181b" stroke="#fbbf24" stroke-width="2.5"/>
+            <circle cx="66" cy="36" r="9" fill="#ffffff"/>
+            <line x1="56" y1="46" x2="76" y2="30" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
+            <line x1="56" y1="30" x2="76" y2="46" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
+          </g>`;
+      } else {
+        hatSlot.innerHTML = '';
+      }
+
+      // --- GLASSES ---
+      const glasses = state.equipped.glasses;
+      if (glasses === 'shades') {
+        glassesSlot.innerHTML = `
+          <g>
+            <line x1="92" y1="154" x2="208" y2="154" stroke="#18181b" stroke-width="3.5"/>
+            <rect x="96" y="146" width="38" height="23" rx="8" fill="#18181b" stroke="#3f3f46" stroke-width="2"/>
+            <rect x="166" y="146" width="38" height="23" rx="8" fill="#18181b" stroke="#3f3f46" stroke-width="2"/>
+            <line x1="103" y1="151" x2="113" y2="162" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" opacity="0.45"/>
+            <line x1="173" y1="151" x2="183" y2="162" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" opacity="0.45"/>
+          </g>`;
+      } else if (glasses === 'starglasses') {
+        glassesSlot.innerHTML = `
+          <g>
+            <line x1="128" y1="156" x2="172" y2="156" stroke="#f59e0b" stroke-width="3.5"/>
+            <polygon points="114,138 119,150 132,150 122,158 126,170 114,163 102,170 106,158 96,150 109,150" fill="#fde047" fill-opacity="0.85" stroke="#d97706" stroke-width="2"/>
+            <polygon points="186,138 191,150 204,150 194,158 198,170 186,163 174,170 178,158 168,150 181,150" fill="#fde047" fill-opacity="0.85" stroke="#d97706" stroke-width="2"/>
+          </g>`;
+      } else if (glasses === 'monocle') {
+        glassesSlot.innerHTML = `
+          <g>
+            <circle cx="186" cy="157" r="16" fill="#bae6fd" fill-opacity="0.3" stroke="#eab308" stroke-width="3"/>
+            <path d="M 202 157 Q 214 185, 206 210" fill="none" stroke="#eab308" stroke-width="2" stroke-dasharray="3 2"/>
+          </g>`;
+      } else if (glasses === 'heartglasses') {
+        glassesSlot.innerHTML = `
+          <g>
+            <line x1="130" y1="154" x2="170" y2="154" stroke="#ec4899" stroke-width="3.5"/>
+            <path d="M 114 168 C 94 156, 96 138, 114 148 C 132 138, 134 156, 114 168 Z" fill="#f472b6" fill-opacity="0.8" stroke="#be185d" stroke-width="2"/>
+            <path d="M 186 168 C 166 156, 168 138, 186 148 C 204 138, 206 156, 186 168 Z" fill="#f472b6" fill-opacity="0.8" stroke="#be185d" stroke-width="2"/>
+          </g>`;
+      } else if (glasses === 'nerdglasses') {
+        glassesSlot.innerHTML = `
+          <g>
+            <rect x="96" y="144" width="36" height="26" rx="6" fill="#ffffff" fill-opacity="0.2" stroke="#18181b" stroke-width="3.5"/>
+            <rect x="168" y="144" width="36" height="26" rx="6" fill="#ffffff" fill-opacity="0.2" stroke="#18181b" stroke-width="3.5"/>
+            <rect x="132" y="152" width="36" height="5" fill="#ffffff" stroke="#18181b" stroke-width="1.5"/>
+          </g>`;
+      } else if (glasses === 'vrvisor') {
+        glassesSlot.innerHTML = `
+          <g>
+            <rect x="86" y="140" width="128" height="32" rx="14" fill="#0f172a" stroke="#38bdf8" stroke-width="3"/>
+            <line x1="98" y1="156" x2="202" y2="156" stroke="#22d3ee" stroke-width="4" stroke-linecap="round"/>
+          </g>`;
+      } else {
+        glassesSlot.innerHTML = '';
+      }
+
+      // --- OUTFITS / BODY CLOTHES ---
+      const outfit = state.equipped.outfit;
+      backOutfitSlot.innerHTML = '';
+      if (outfit === 'bowtie') {
+        outfitSlot.innerHTML = `
+          <g transform="translate(150, 204)">
+            <path d="M 0 0 L -22 -11 L -22 11 Z" fill="#f43f5e" stroke="#9f1239" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M 0 0 L 22 -11 L 22 11 Z" fill="#f43f5e" stroke="#9f1239" stroke-width="2" stroke-linejoin="round"/>
+            <rect x="-6" y="-6" width="12" height="12" rx="4" fill="#fb7185" stroke="#9f1239" stroke-width="2"/>
+          </g>`;
+      } else if (outfit === 'hoodie') {
+        outfitSlot.innerHTML = `
+          <g>
+            <path d="M 66 186 Q 150 206, 234 186 C 232 218, 210 236, 150 241 C 90 236, 68 218, 66 186 Z"
+                  fill="#f472b6" stroke="#be185d" stroke-width="2"/>
+            <path d="M 118 197 Q 150 212, 182 197" fill="none" stroke="#fbcfe8" stroke-width="4" stroke-linecap="round"/>
+            <line x1="138" y1="204" x2="136" y2="222" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"/>
+            <line x1="162" y1="204" x2="164" y2="222" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"/>
+          </g>`;
+      } else if (outfit === 'overalls') {
+        outfitSlot.innerHTML = `
+          <g>
+            <path d="M 76 196 L 224 196 C 218 224, 194 238, 150 241 C 106 238, 82 224, 76 196 Z"
+                  fill="#3b82f6" stroke="#1d4ed8" stroke-width="2"/>
+            <rect x="96" y="176" width="14" height="24" rx="4" fill="#3b82f6" stroke="#1d4ed8" stroke-width="2"/>
+            <rect x="190" y="176" width="14" height="24" rx="4" fill="#3b82f6" stroke="#1d4ed8" stroke-width="2"/>
+            <circle cx="103" cy="195" r="3.5" fill="#fbbf24"/>
+            <circle cx="197" cy="195" r="3.5" fill="#fbbf24"/>
+            <rect x="130" y="206" width="40" height="20" rx="6" fill="#2563eb" stroke="#1d4ed8" stroke-width="1.5"/>
+          </g>`;
+      } else if (outfit === 'cape') {
+        backOutfitSlot.innerHTML = `
+          <path d="M 82 175 L 44 242 L 256 242 L 218 175 Z" fill="#ef4444" stroke="#991b1b" stroke-width="2" stroke-linejoin="round"/>
+        `;
+        outfitSlot.innerHTML = `
+          <g>
+            <path d="M 80 192 Q 150 212, 220 192" fill="none" stroke="#ef4444" stroke-width="8" stroke-linecap="round"/>
+            <circle cx="150" cy="202" r="9" fill="#fbbf24" stroke="#b45309" stroke-width="2"/>
+            <text x="145" y="206" font-size="11" font-weight="bold" fill="#991b1b">P</text>
+          </g>`;
+      } else if (outfit === 'scarf') {
+        outfitSlot.innerHTML = `
+          <g>
+            <path d="M 85 202 Q 150 222, 215 202 C 218 212, 212 219, 205 220 Q 150 236, 95 220 C 88 219, 82 212, 85 202 Z"
+                  fill="#f43f5e" stroke="#be123c" stroke-width="2"/>
+            <path d="M 176 214 L 172 244 L 192 246 L 194 212 Z" fill="#fb7185" stroke="#be123c" stroke-width="2" stroke-linejoin="round"/>
+          </g>`;
+      } else if (outfit === 'tuxedo') {
+        outfitSlot.innerHTML = `
+          <g>
+            <path d="M 70 192 Q 150 210, 230 192 C 226 222, 202 238, 150 242 C 98 238, 74 222, 70 192 Z"
+                  fill="#18181b" stroke="#09090b" stroke-width="2"/>
+            <polygon points="132,199 168,199 150,236" fill="#ffffff"/>
+            <polygon points="140,202 160,202 150,209" fill="#ef4444"/>
+            <circle cx="150" cy="218" r="2.5" fill="#18181b"/>
+            <circle cx="150" cy="227" r="2.5" fill="#18181b"/>
+          </g>`;
+      } else if (outfit === 'astronaut') {
+        outfitSlot.innerHTML = `
+          <g>
+            <path d="M 68 190 Q 150 208, 232 190 C 228 222, 204 238, 150 242 C 96 238, 72 222, 68 190 Z"
+                  fill="#f8fafc" stroke="#94a3b8" stroke-width="2.5"/>
+            <rect x="128" y="206" width="44" height="22" rx="5" fill="#e2e8f0" stroke="#64748b" stroke-width="1.5"/>
+            <circle cx="138" cy="217" r="4" fill="#ef4444"/>
+            <circle cx="150" cy="217" r="4" fill="#22c55e"/>
+            <circle cx="162" cy="217" r="4" fill="#3b82f6"/>
+          </g>`;
+      } else if (outfit === 'ninja') {
+        outfitSlot.innerHTML = `
+          <g>
+            <path d="M 70 192 Q 150 210, 230 192 C 226 222, 202 238, 150 242 C 98 238, 74 222, 70 192 Z"
+                  fill="#1e293b" stroke="#0f172a" stroke-width="2"/>
+            <path d="M 76 214 Q 150 226, 224 214" fill="none" stroke="#ef4444" stroke-width="7"/>
+          </g>`;
+      } else if (outfit === 'jersey') {
+        outfitSlot.innerHTML = `
+          <g>
+            <path d="M 70 190 Q 150 208, 230 190 C 226 222, 202 238, 150 242 C 98 238, 74 222, 70 190 Z"
+                  fill="#10b981" stroke="#047857" stroke-width="2"/>
+            <text x="136" y="226" font-size="22" font-weight="900" fill="#fde047">10</text>
+          </g>`;
+      } else {
+        outfitSlot.innerHTML = '';
+      }
+    }
+
+    function renderSoapAndDirt() {
+      const soapLayer = document.getElementById('soapLayer');
+      const dirtLayer = document.getElementById('dirtLayer');
+
+      const bubbleCount = Math.floor(state.soapLevel / 8);
+      let bubblesHtml = '';
+      const coords = [
+        [85, 105, 24], [125, 90, 30], [165, 100, 26], [190, 130, 22],
+        [72, 145, 20], [110, 180, 28], [150, 185, 26], [180, 170, 20],
+        [135, 120, 18], [98, 125, 17], [170, 120, 18], [132, 195, 23]
+      ];
+      for (let i = 0; i < Math.min(bubbleCount, coords.length); i++) {
+        const [x, y, size] = coords[i];
+        bubblesHtml += `<div class="soap-bubble" style="left:${x}px; top:${y}px; width:${size}px; height:${size}px;"></div>`;
+      }
+      soapLayer.innerHTML = bubblesHtml;
+
+      if (state.clean < 45) {
+        const opacity = Math.min(0.65, (45 - state.clean) / 55);
+        dirtLayer.innerHTML = `
+          <div style="opacity:${opacity}" class="w-full h-full relative">
+            <div class="absolute left-[75px] top-[170px] w-6 h-4 rounded-full bg-amber-900/40 blur-[1px]"></div>
+            <div class="absolute left-[160px] top-[175px] w-7 h-4 rounded-full bg-amber-900/40 blur-[1px]"></div>
+          </div>`;
+      } else {
+        dirtLayer.innerHTML = '';
+      }
+    }
+
+    /* ==========================================================================
+       8. INTERACTIVE POKE / PET REACTIONS (PEACE & FLUFFY)
+       ========================================================================== */
+    const peaceContainer = document.getElementById('peaceContainer');
+    let lastPetTime = 0;
+    let activeBathTool = 'sponge';
+
+    function handlePeaceTouch(e) {
+      if (isUsingToilet) return;
+      const now = Date.now();
+      if (now - lastPetTime < 220) return;
+      lastPetTime = now;
+
+      const x = e.clientX;
+      const y = e.clientY;
+
+      if (state.room === 'bedroom' && state.lightsOff) {
+        AudioEngine.playTone(320, 'sine', 0.2, 0.08, 280);
+        spawnParticleAt('💤', x, y);
+        setSpeech('Zzz... Peace is sleeping peacefully...');
+        return;
+      }
+
+      if (state.room === 'bathroom') {
+        if (activeBathTool === 'sponge') {
+          state.soapLevel = clamp(state.soapLevel + 24);
+          AudioEngine.bubble();
+          triggerTemporaryExpression('happy', 'peace-squish', 500);
+          spawnParticleAt('🫧', x, y);
+          setSpeech('Scrub-a-dub! Switch to Shower to rinse! 🚿');
+          updateUI();
+          return;
+        } else if (activeBathTool === 'shower' && state.soapLevel > 0) {
+          state.soapLevel = clamp(state.soapLevel - 38);
+          state.clean = clamp(state.clean + 20);
+          state.happy = clamp(state.happy + 6);
+          gainXP(10);
+          AudioEngine.splash();
+          triggerTemporaryExpression('happy', 'peace-happy', 650);
+          spawnParticleAt('💧', x, y);
+          if (state.soapLevel === 0) {
+            speakAndShow('Sparkly clean and minty fresh!! ✨');
+            spawnBurstParticles('✨', 7);
+          } else {
+            setSpeech('Splashy splash! Keep rinsing! 💦');
+          }
+          updateUI();
+          return;
+        }
+      }
+
+      const zoneEl = e.target.closest('[data-zone]');
+      const zone = zoneEl ? zoneEl.getAttribute('data-zone') : 'belly';
+
+      state.happy = clamp(state.happy + 4);
+      gainXP(5);
+
+      if (zone === 'head') {
+        AudioEngine.chirp();
+        triggerTemporaryExpression('happy', 'peace-flip', 650);
+        spawnParticleAt('🌱', x, y);
+        setSpeech('Wheee! Leaf flip!! 🍏✨');
+      } else if (zone === 'cheeks') {
+        AudioEngine.giggle();
+        triggerTemporaryExpression('happy', 'peace-squish', 550);
+        spawnParticleAt('🧡', x, y);
+        setSpeech('Hehe! Squishy orange cheeks!! 🥰');
+      } else if (zone === 'feet') {
+        AudioEngine.giggle();
+        triggerTemporaryExpression('happy', 'peace-happy', 650);
+        spawnParticleAt('😆', x, y);
+        setSpeech('Hahahaha! My stubby feet are ticklish!!');
+      } else {
+        AudioEngine.squish();
+        triggerTemporaryExpression('happy', 'peace-squish', 550);
+        spawnParticleAt('💚', x, y);
+        speakCurrentNeed();
+      }
+
+      updateUI();
+    }
+
+    peaceContainer.addEventListener('pointerdown', handlePeaceTouch);
+    peaceContainer.addEventListener('pointermove', (e) => {
+      if (state.room === 'bathroom' && (e.buttons > 0 || e.pointerType === 'touch')) {
+        handlePeaceTouch(e);
+      }
+    });
+
+    function petFluffy(e) {
+      e.stopPropagation();
+      if (!state.hasFluffy) return;
+      const svg = document.getElementById('fluffySvg');
+      svg.classList.remove('fluffy-idle', 'peace-happy');
+      void svg.offsetWidth;
+      svg.classList.add('peace-happy');
+      setTimeout(() => {
+        svg.classList.remove('peace-happy');
+        svg.classList.add('fluffy-idle');
+      }, 650);
+
+      AudioEngine.meow();
+      state.happy = clamp(state.happy + 5);
+      gainXP(6);
+      spawnParticleAt('🐾', e.clientX, e.clientY);
+      setSpeech('Mew~ Fluffy purrs happily next to Peace! 🐱🤍');
+      updateUI();
+    }
+
+    /* ==========================================================================
+       9. ROOM SWITCHING & CONTEXTUAL TRAY
+       ========================================================================== */
+    function switchRoom(roomName) {
+      if (isUsingToilet) return;
+      state.room = roomName;
+      if (roomName !== 'bedroom') state.lightsOff = false;
+
+      document.querySelectorAll('.room-tab').forEach(btn => {
+        const isTarget = btn.dataset.room === roomName;
+        btn.className = isTarget
+          ? 'room-tab bubbly-btn flex flex-col items-center justify-center py-1.5 px-1 rounded-2xl bg-emerald-100 text-emerald-950 font-display font-semibold text-xs sm:text-sm border-2 border-emerald-400'
+          : 'room-tab bubbly-btn flex flex-col items-center justify-center py-1.5 px-1 rounded-2xl bg-slate-50 text-slate-600 font-display font-semibold text-xs sm:text-sm border-2 border-transparent hover:bg-emerald-50/60';
+      });
+
+      const stage = document.getElementById('roomStage');
+      stage.className = `room-${roomName} relative flex-1 w-full flex flex-col items-center justify-center overflow-hidden transition-colors duration-500`;
+      if (roomName === 'bedroom' && state.lightsOff) stage.classList.add('lights-off');
+
+      renderRoomDecor();
+      renderContextTray();
+      updateUI();
+      AudioEngine.playTone(460, 'sine', 0.1, 0.08, 600);
+    }
+
+    function renderRoomDecor() {
+      const decor = document.getElementById('roomDecorLayer');
+      if (state.room === 'living') {
+        decor.innerHTML = `
+          <div class="absolute top-6 left-1/2 -translate-x-1/2 w-52 h-24 rounded-3xl bg-sky-100/85 border-4 border-amber-200 flex items-center justify-around px-4">
+            <span class="text-2xl">🌤️</span>
+            <span class="text-xl">🪴</span>
+          </div>
+          <div class="absolute bottom-6 left-[10%] text-2xl opacity-80">🧸</div>
+          <div class="absolute bottom-6 right-[10%] text-2xl opacity-80">🌱</div>
+        `;
+      } else if (state.room === 'kitchen') {
+        decor.innerHTML = `
+          <div class="absolute top-5 right-8 w-24 h-28 rounded-2xl bg-white/80 border-4 border-orange-200 flex flex-col items-center justify-center shadow-xs">
+            <span class="text-2xl">🧊</span>
+            <span class="text-[10px] font-extrabold text-orange-800">FRIDGE</span>
+          </div>
+          <div class="absolute bottom-2 inset-x-4 h-16 rounded-t-3xl bg-amber-800/20 border-t-4 border-amber-700/30"></div>
+        `;
+      } else if (state.room === 'bathroom') {
+        decor.innerHTML = `
+          <div class="absolute top-8 left-8 text-3xl opacity-50">🫧</div>
+          <div class="absolute top-14 right-10 text-4xl opacity-45">🫧</div>
+          <div class="absolute bottom-14 right-10 text-3xl opacity-60">🦆</div>
+        `;
+      } else if (state.room === 'bedroom') {
+        if (state.lightsOff) {
+          decor.innerHTML = `
+            <div class="absolute top-8 right-10 text-4xl">🌙</div>
+            <div class="absolute top-12 left-14 text-yellow-200 text-lg" style="animation: twinkle 2s infinite;">✦</div>
+            <div class="absolute top-24 left-1/3 text-yellow-100 text-sm" style="animation: twinkle 2.7s infinite;">✦</div>
+            <div class="absolute top-16 right-1/3 text-yellow-200 text-base" style="animation: twinkle 1.8s infinite;">✦</div>
+          `;
+        } else {
+          decor.innerHTML = `
+            <div class="absolute top-8 right-10 w-20 h-20 rounded-2xl bg-indigo-900/85 border-4 border-purple-200 flex items-center justify-center text-2xl">🌙</div>
+            <div class="absolute bottom-10 left-[12%] text-3xl">🛏️</div>
+          `;
+        }
+      }
+    }
+
+    function renderContextTray() {
+      const tray = document.getElementById('contextTray');
+
+      if (state.room === 'living') {
+        tray.innerHTML = `
+          <button onclick="openTalkModal()" class="bubbly-btn flex items-center gap-1.5 px-3 py-2 rounded-2xl bg-sky-100 text-sky-900 font-display font-semibold text-xs sm:text-sm shrink-0">
+            <span class="text-base">🗣️</span> Talk
+          </button>
+          <button onclick="openShopModal('clothes')" class="bubbly-btn flex items-center gap-1.5 px-3 py-2 rounded-2xl bg-pink-100 text-pink-900 font-display font-semibold text-xs sm:text-sm shrink-0">
+            <span class="text-base">👕</span> Dress Up
+          </button>
+          <button onclick="openArcadeModal()" class="bubbly-btn flex items-center gap-1.5 px-3 py-2 rounded-2xl bg-amber-100 text-amber-950 font-display font-semibold text-xs sm:text-sm shrink-0">
+            <span class="text-base">🏎️</span> Drive Car
+          </button>
+          <button onclick="openShopModal('pets')" class="bubbly-btn flex items-center gap-1.5 px-3 py-2 rounded-2xl bg-emerald-100 text-emerald-950 font-display font-semibold text-xs sm:text-sm shrink-0">
+            <span class="text-base">🐱</span> ${state.hasFluffy ? 'Fluffy!' : 'Lv.10 Pet'}
+          </button>
+        `;
+      } else if (state.room === 'kitchen') {
+        const ownedItems = CONSUMABLE_CATALOG.filter(item => (state.pantry[item.id] || 0) > 0);
+        let html = `
+          <button onclick="openShopModal('food')" class="bubbly-btn flex flex-col items-center justify-center px-2.5 py-1.5 rounded-2xl bg-gradient-to-b from-amber-400 to-orange-500 text-white font-display font-bold text-[11px] shrink-0 shadow-xs">
+            <span class="text-base">🍔</span>
+            <span>+Food</span>
+          </button>
+          <button onclick="openShopModal('drinks')" class="bubbly-btn flex flex-col items-center justify-center px-2.5 py-1.5 rounded-2xl bg-gradient-to-b from-cyan-400 to-blue-500 text-white font-display font-bold text-[11px] shrink-0 shadow-xs">
+            <span class="text-base">🧃</span>
+            <span>+Juice</span>
+          </button>
+        `;
+
+        if (ownedItems.length === 0) {
+          html += `<span class="text-xs font-bold text-orange-900 px-2">Fridge is empty! Buy foods & juices! 🧃🍎</span>`;
+        } else {
+          html += ownedItems.map(item => `
+            <button onclick="consumeFromPantry('${item.id}')" class="bubbly-btn relative flex flex-col items-center justify-center px-3 py-1.5 rounded-2xl ${item.category === 'drinks' ? 'bg-cyan-50 border-cyan-200 text-cyan-950' : 'bg-orange-50 border-orange-200 text-orange-950'} border-2 font-display font-bold text-xs shrink-0">
+              <span class="absolute -top-1.5 -right-1.5 bg-rose-500 text-white text-[10px] font-black w-5 h-5 rounded-full flex items-center justify-center shadow-xs">
+                ${state.pantry[item.id]}
+              </span>
+              <span class="text-xl">${item.icon}</span>
+              <span class="text-[10px] leading-tight mt-0.5">${item.name.split(' ').pop()}</span>
+            </button>
+          `).join('');
+        }
+        tray.innerHTML = html;
+      } else if (state.room === 'bathroom') {
+        tray.innerHTML = `
+          <button onclick="useToilet()" class="bubbly-btn flex items-center gap-1.5 px-3.5 py-2 rounded-2xl bg-purple-600 text-white font-display font-semibold text-xs sm:text-sm shadow-xs shrink-0">
+            <span class="text-lg">🚽</span> Go Poo (${100 - state.toilet}% Full)
+          </button>
+          <button onclick="selectBathTool('sponge')" class="bubbly-btn flex items-center gap-1.5 px-3.5 py-2 rounded-2xl font-display font-semibold text-xs sm:text-sm shrink-0 ${activeBathTool === 'sponge' ? 'bg-sky-500 text-white shadow-xs' : 'bg-sky-100 text-sky-900'}">
+            <span class="text-lg">🧽</span> Sponge
+          </button>
+          <button onclick="selectBathTool('shower')" class="bubbly-btn flex items-center gap-1.5 px-3.5 py-2 rounded-2xl font-display font-semibold text-xs sm:text-sm shrink-0 ${activeBathTool === 'shower' ? 'bg-cyan-500 text-white shadow-xs' : 'bg-cyan-100 text-cyan-900'}">
+            <span class="text-lg">🚿</span> Shower
+          </button>
+        `;
+      } else if (state.room === 'bedroom') {
+        tray.innerHTML = `
+          <button onclick="toggleBedroomLamp()" class="bubbly-btn flex items-center gap-2 px-4 py-2 rounded-2xl ${state.lightsOff ? 'bg-amber-400 text-amber-950' : 'bg-indigo-600 text-white'} font-display font-semibold text-xs sm:text-sm shadow-xs">
+            <span class="text-lg">${state.lightsOff ? '💡' : '🌙'}</span>
+            <span>${state.lightsOff ? 'Wake Up (Lamp On)' : 'Tuck In (Lights Off)'}</span>
+          </button>
+          <button onclick="singLullaby()" class="bubbly-btn flex items-center gap-1.5 px-3.5 py-2 rounded-2xl bg-purple-100 text-purple-900 font-display font-semibold text-xs sm:text-sm">
+            <span class="text-lg">🎵</span> Lullaby
+          </button>
+        `;
+      }
+    }
+
+    /* ==========================================================================
+       10. EATING, DRINKING (WATER & JUICE), BATHING & SLEEPING ACTIONS
+       ========================================================================== */
+    function consumeFromPantry(itemId) {
+      const count = state.pantry[itemId] || 0;
+      if (count <= 0) return;
+      const item = CONSUMABLE_CATALOG.find(f => f.id === itemId);
+      if (!item) return;
+
+      state.pantry[itemId] = count - 1;
+      state.hunger = clamp(state.hunger + (item.hunger || 0));
+      state.thirst = clamp(state.thirst + (item.thirst || 0));
+      state.toilet = clamp(state.toilet - (item.toiletCost || 12)); // Eating & drinking fills toilet meter!
+      state.happy = clamp(state.happy + (item.happy || 0));
+      state.energy = clamp(state.energy + (item.energy || 0));
+      if (item.category === 'food') state.clean = clamp(state.clean - 3);
+      gainXP(15);
+
+      if (item.spicy) {
+        AudioEngine.bonk();
+        setTimeout(() => AudioEngine.chirp(), 220);
+        triggerTemporaryExpression('spicy', 'peace-spicy', 1100);
+        spawnBurstParticles('🔥', 8);
+        speakAndShow('WHOAA! So spicy! Give me water or juice please! 🌶️💧');
+      } else if (item.category === 'drinks') {
+        AudioEngine.gulp();
+        triggerTemporaryExpression('munch', 'peace-munch', 950);
+        spawnBurstParticles(item.icon, 7);
+        if (state.toilet <= 30) {
+          speakAndShow(`Ahhhh, yummy ${item.name}! Uh oh, now I need the toilet! 🚽`);
+        } else {
+          speakAndShow(`Gulp gulp! Ahhhh, refreshing ${item.name}! 🧃✨`);
+        }
+      } else {
+        AudioEngine.munch();
+        triggerTemporaryExpression('munch', 'peace-munch', 950);
+        spawnBurstParticles(item.icon, 6);
+        if (state.toilet <= 30) {
+          speakAndShow(`Yum! That ${item.name} was delicious! Now I need to go poo! 🚽`);
+        } else {
+          speakAndShow(`Yum yum! That ${item.name} is so good! 😋`);
+        }
+      }
+
+      renderContextTray();
+      updateUI();
+    }
+
+    function selectBathTool(tool) {
+      activeBathTool = tool;
+      AudioEngine.playTone(500, 'sine', 0.08, 0.08);
+      renderContextTray();
+      setSpeech(tool === 'sponge' ? 'Rub Peace to make fluffy soap bubbles! 🧽' : 'Rub Peace to rinse off all the suds! 🚿');
+    }
+
+    function toggleBedroomLamp() {
+      state.lightsOff = !state.lightsOff;
+      const stage = document.getElementById('roomStage');
+      if (state.lightsOff) {
+        stage.classList.add('lights-off');
+        AudioEngine.playTone(440, 'sine', 0.25, 0.08, 260);
+        speakAndShow('Goodnight... Zzz... 💤');
+      } else {
+        stage.classList.remove('lights-off');
+        AudioEngine.chirp();
+        speakAndShow('Good morning! I slept so well! ☀️');
+      }
+      renderRoomDecor();
+      renderContextTray();
+      updateUI();
+    }
+
+    function singLullaby() {
+      [523.25, 493.88, 440, 392, 440, 523.25].forEach((n, i) => {
+        setTimeout(() => AudioEngine.playTone(n, 'sine', 0.28, 0.08), i * 180);
+      });
+      state.energy = clamp(state.energy + 10);
+      state.happy = clamp(state.happy + 6);
+      gainXP(8);
+      spawnBurstParticles('🎶', 6);
+      setSpeech('Twinkle twinkle little mint leaf... 🎵');
+      updateUI();
+    }
+
+    /* ==========================================================================
+       11. MEGA MALL SHOP MODAL (FOODS | DRINKS | WARDROBE | PET SHOP)
+       ========================================================================== */
+    let currentShopTab = 'food';
+    let currentWardrobeFilter = 'all';
+
+    function openShopModal(tab = 'food') {
+      const modal = document.getElementById('shopModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      renderShop(tab);
+    }
+
+    function openModal(id) {
+      const m = document.getElementById(id);
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeModal(id) {
+      const m = document.getElementById(id);
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function setWardrobeFilter(filter) {
+      currentWardrobeFilter = filter;
+      document.querySelectorAll('.w-subtab').forEach(btn => {
+        const active = btn.dataset.wfilter === filter;
+        btn.className = active
+          ? 'w-subtab px-3 py-1 rounded-full text-xs font-extrabold bg-pink-500 text-white shrink-0'
+          : 'w-subtab px-3 py-1 rounded-full text-xs font-extrabold bg-slate-100 text-slate-600 shrink-0';
+      });
+      renderShop('clothes');
+    }
+
+    function renderShop(tab) {
+      currentShopTab = tab;
+      document.getElementById('shopCoinDisplay').textContent = state.coins;
+
+      document.getElementById('tabFood').className = tab === 'food'
+        ? 'py-2 rounded-2xl text-[11px] sm:text-sm font-display font-bold bg-orange-500 text-white shadow-xs'
+        : 'py-2 rounded-2xl text-[11px] sm:text-sm font-display font-bold bg-white text-slate-600 border border-slate-200';
+
+      document.getElementById('tabDrinks').className = tab === 'drinks'
+        ? 'py-2 rounded-2xl text-[11px] sm:text-sm font-display font-bold bg-cyan-500 text-white shadow-xs'
+        : 'py-2 rounded-2xl text-[11px] sm:text-sm font-display font-bold bg-white text-slate-600 border border-slate-200';
+
+      document.getElementById('tabClothes').className = tab === 'clothes'
+        ? 'py-2 rounded-2xl text-[11px] sm:text-sm font-display font-bold bg-pink-500 text-white shadow-xs'
+        : 'py-2 rounded-2xl text-[11px] sm:text-sm font-display font-bold bg-white text-slate-600 border border-slate-200';
+
+      document.getElementById('tabPets').className = tab === 'pets'
+        ? 'py-2 rounded-2xl text-[11px] sm:text-sm font-display font-bold bg-emerald-500 text-white shadow-xs relative'
+        : 'py-2 rounded-2xl text-[11px] sm:text-sm font-display font-bold bg-white text-slate-600 border border-slate-200 relative';
+
+      document.getElementById('wardrobeSubTabs').classList.toggle('hidden', tab !== 'clothes');
+
+      const body = document.getElementById('shopBody');
+
+      if (tab === 'food' || tab === 'drinks') {
+        const list = CONSUMABLE_CATALOG.filter(c => c.category === tab);
+        const cardBg = tab === 'drinks' ? 'bg-cyan-50/70 border-cyan-200/80' : 'bg-orange-50/60 border-orange-200/80';
+        const statColor = tab === 'drinks' ? 'text-cyan-700' : 'text-rose-600';
+
+        body.innerHTML = `
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+            ${list.map(item => {
+              const inBag = state.pantry[item.id] || 0;
+              const canAfford = state.coins >= item.price;
+              const statBadge = tab === 'drinks'
+                ? `+${item.thirst} Thirst • +${item.happy} Happy`
+                : `+${item.hunger} Hunger • +${item.happy} Happy`;
+
+              return `
+                <div class="${cardBg} border rounded-2xl p-3 flex flex-col items-center text-center justify-between gap-1.5 relative">
+                  <span class="absolute top-2 right-2 bg-white border border-slate-200 text-slate-800 text-[10px] font-black px-2 py-0.5 rounded-full">
+                    Bag: ${inBag}
+                  </span>
+                  <div class="text-3xl mt-1">${item.icon}</div>
+                  <div>
+                    <div class="font-display font-bold text-slate-900 text-xs sm:text-sm">${item.name}</div>
+                    <div class="text-[10px] text-slate-500 font-semibold">${item.desc}</div>
+                    <div class="text-[10px] font-extrabold ${statColor} mt-0.5">${statBadge}</div>
+                  </div>
+                  <button onclick="buyConsumableItem('${item.id}')" class="bubbly-btn w-full py-1.5 rounded-xl ${canAfford ? 'bg-amber-400 hover:bg-amber-500 text-amber-950' : 'bg-slate-200 text-slate-400'} font-display font-bold text-xs mt-1">
+                    Buy 🪙 ${item.price}
+                  </button>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+      } else if (tab === 'clothes') {
+        const filtered = currentWardrobeFilter === 'all'
+          ? CLOTHES_CATALOG
+          : CLOTHES_CATALOG.filter(c => c.slot === currentWardrobeFilter);
+
+        body.innerHTML = `
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+            ${filtered.map(item => {
+              const owned = state.ownedClothes.includes(item.id);
+              const equipped = state.equipped[item.slot] === item.id;
+              const canAfford = state.coins >= item.price;
+
+              let actionBtn = '';
+              if (equipped) {
+                actionBtn = `<button onclick="toggleWearClothes('${item.id}')" class="bubbly-btn w-full py-1.5 rounded-xl bg-pink-100 text-pink-800 border border-pink-300 font-display font-bold text-xs">Wearing ✓</button>`;
+              } else if (owned) {
+                actionBtn = `<button onclick="toggleWearClothes('${item.id}')" class="bubbly-btn w-full py-1.5 rounded-xl bg-pink-500 text-white font-display font-bold text-xs">Put On</button>`;
+              } else {
+                actionBtn = `<button onclick="buyClothesItem('${item.id}')" class="bubbly-btn w-full py-1.5 rounded-xl ${canAfford ? 'bg-amber-400 text-amber-950' : 'bg-slate-200 text-slate-400'} font-display font-bold text-xs">Buy 🪙 ${item.price}</button>`;
+              }
+
+              return `
+                <div class="bg-pink-50/40 border border-pink-200/70 rounded-2xl p-3 flex flex-col items-center text-center justify-between gap-1.5">
+                  <div class="text-3xl">${item.icon}</div>
+                  <div>
+                    <div class="font-display font-bold text-slate-900 text-xs sm:text-sm">${item.name}</div>
+                    <div class="text-[10px] text-slate-500 font-semibold">${item.desc}</div>
+                  </div>
+                  ${actionBtn}
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+      } else if (tab === 'pets') {
+        document.getElementById('petNewBadge').classList.add('hidden');
+        const unlocked = state.level >= 10;
+        const fluffyPrice = 150;
+        const canAfford = state.coins >= fluffyPrice;
+
+        let petActionHtml = '';
+        if (state.hasFluffy) {
+          petActionHtml = `
+            <div class="w-full py-3 rounded-2xl bg-emerald-100 text-emerald-900 font-display font-bold text-sm border-2 border-emerald-300">
+              ✅ Adopted! Fluffy is hanging out with Peace!
+            </div>
+          `;
+        } else if (!unlocked) {
+          petActionHtml = `
+            <div class="w-full py-3 rounded-2xl bg-slate-200 text-slate-600 font-display font-bold text-sm flex items-center justify-center gap-2">
+              <span>🔒</span>
+              <span>Unlocks at Level 10 (Currently Lv. ${state.level})</span>
+            </div>
+          `;
+        } else {
+          petActionHtml = `
+            <button onclick="adoptFluffy()" class="bubbly-btn w-full py-3 rounded-2xl ${canAfford ? 'bg-gradient-to-r from-emerald-400 to-teal-500 text-white shadow-md' : 'bg-slate-200 text-slate-400'} font-display font-bold text-base">
+              Adopt Fluffy for 🪙 ${fluffyPrice}
+            </button>
+          `;
+        }
+
+        body.innerHTML = `
+          <div class="bg-gradient-to-b from-slate-50 to-emerald-50/60 border-2 border-emerald-200 rounded-3xl p-5 flex flex-col items-center text-center gap-3">
+            <span class="px-3 py-1 rounded-full bg-emerald-500 text-white font-display font-bold text-xs">
+              Peace's Best Friend • Level 10 Companion
+            </span>
+
+            <div class="w-36 h-36 bg-white rounded-full shadow-inner border-2 border-slate-200 flex items-center justify-center p-2">
+              <svg viewBox="0 0 200 200" class="w-full h-full">
+                <ellipse cx="56" cy="54" rx="22" ry="15" transform="rotate(-28 56 54)" fill="#18181b" />
+                <ellipse cx="144" cy="54" rx="22" ry="15" transform="rotate(28 144 54)" fill="#18181b" />
+                <ellipse cx="52" cy="156" rx="19" ry="14" transform="rotate(-24 52 156)" fill="#18181b" />
+                <ellipse cx="148" cy="156" rx="19" ry="14" transform="rotate(24 148 156)" fill="#18181b" />
+                <path d="M 100 44 C 56 44, 28 70, 28 106 C 28 142, 58 166, 100 166 C 142 166, 172 142, 172 106 C 172 70, 144 44, 100 44 Z" fill="#ffffff" stroke="#d1d5db" stroke-width="3"/>
+                <path d="M 65 86 Q 74 75, 83 86" fill="none" stroke="#111827" stroke-width="4.5" stroke-linecap="round" />
+                <path d="M 117 86 Q 126 75, 135 86" fill="none" stroke="#111827" stroke-width="4.5" stroke-linecap="round" />
+                <path d="M 95 97 L 105 97 L 100 103 Z" fill="#111827" />
+                <path d="M 100 103 L 100 107" stroke="#111827" stroke-width="3" stroke-linecap="round" />
+                <path d="M 90 106 Q 95 113, 100 107 Q 105 113, 110 106" fill="none" stroke="#111827" stroke-width="3.2" stroke-linecap="round" />
+                <line x1="40" y1="103" x2="71" y2="101" stroke="#111827" stroke-width="4" stroke-linecap="round" />
+                <line x1="42" y1="114" x2="72" y2="111" stroke="#111827" stroke-width="4" stroke-linecap="round" />
+                <line x1="129" y1="101" x2="160" y2="103" stroke="#111827" stroke-width="4" stroke-linecap="round" />
+                <line x1="128" y1="111" x2="158" y2="114" stroke="#111827" stroke-width="4" stroke-linecap="round" />
+              </svg>
+            </div>
+
+            <div>
+              <h3 class="font-display font-bold text-xl text-slate-900">Fluffy the Kitty Plush</h3>
+              <p class="text-xs text-slate-600 font-semibold max-w-xs mt-1">
+                A squishy white & black cat plushie with embroidered whiskers! Sits next to Peace in every room, naps with him, and meows when petted!
+              </p>
+            </div>
+
+            ${petActionHtml}
+          </div>
+        `;
+      }
+    }
+
+    function buyConsumableItem(itemId) {
+      const item = CONSUMABLE_CATALOG.find(f => f.id === itemId);
+      if (!item || state.coins < item.price) {
+        AudioEngine.bonk();
+        return;
+      }
+      state.coins -= item.price;
+      state.pantry[itemId] = (state.pantry[itemId] || 0) + 1;
+      AudioEngine.coin();
+      updateUI();
+      if (state.room === 'kitchen') renderContextTray();
+      renderShop(item.category);
+    }
+
+    function buyClothesItem(id) {
+      const item = CLOTHES_CATALOG.find(c => c.id === id);
+      if (!item || state.coins < item.price) {
+        AudioEngine.bonk();
+        return;
+      }
+      state.coins -= item.price;
+      state.ownedClothes.push(id);
+      state.equipped[item.slot] = id;
+      AudioEngine.chime();
+      speakAndShow(`Ooh! My new ${item.name} looks so cool!`);
+      updateUI();
+      renderShop('clothes');
+    }
+
+    function toggleWearClothes(id) {
+      const item = CLOTHES_CATALOG.find(c => c.id === id);
+      if (!item) return;
+      state.equipped[item.slot] = (state.equipped[item.slot] === id) ? null : id;
+      AudioEngine.chirp();
+      updateUI();
+      renderShop('clothes');
+    }
+
+    function adoptFluffy() {
+      if (state.level < 10 || state.hasFluffy || state.coins < 150) {
+        AudioEngine.bonk();
+        return;
+      }
+      state.coins -= 150;
+      state.hasFluffy = true;
+      AudioEngine.chime();
+      setTimeout(() => AudioEngine.meow(), 250);
+      closeModal('shopModal');
+      updateUI();
+      spawnBurstParticles('🐱', 12);
+      speakAndShow('Yay! I adopted Fluffy! Tap Fluffy to hear him meow!');
+    }
+
+    /* ==========================================================================
+       12. MULTI-GAME ARCADE (CAR DRIVE, FRUIT CATCH, PLUSHIE POT POP)
+       ========================================================================== */
+    let activeArcadeGame = null;
+    let arcadeRaf = null;
+    let arcadeRunning = false;
+    let arcadeScore = 0;
+
+    function openArcadeModal() {
+      const modal = document.getElementById('arcadeModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      backToArcadeMenu();
+    }
+
+    function closeArcadeModal() {
+      stopAllArcadeLoops();
+      const modal = document.getElementById('arcadeModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function stopAllArcadeLoops() {
+      arcadeRunning = false;
+      cancelAnimationFrame(arcadeRaf);
+      clearInterval(popTimerInterval);
+      clearTimeout(popSpawnTimeout);
+    }
+
+    function backToArcadeMenu() {
+      stopAllArcadeLoops();
+      document.getElementById('arcadeTitle').textContent = "Peace's Game Arcade";
+      document.getElementById('arcadeHudScore').classList.add('hidden');
+      document.getElementById('arcadeMenuView').classList.remove('hidden');
+      document.getElementById('arcadeCanvasView').classList.add('hidden');
+      document.getElementById('arcadePopView').classList.add('hidden');
+      document.getElementById('arcadeResultOverlay').classList.add('hidden');
+    }
+
+    function launchMiniGame(gameKey) {
+      stopAllArcadeLoops();
+      activeArcadeGame = gameKey;
+      arcadeScore = 0;
+      document.getElementById('activeGameScore').textContent = '0';
+      document.getElementById('arcadeHudScore').classList.remove('hidden');
+      document.getElementById('arcadeMenuView').classList.add('hidden');
+      document.getElementById('arcadeResultOverlay').classList.add('hidden');
+
+      if (gameKey === 'car') {
+        document.getElementById('arcadeTitle').textContent = '🏎️ Peace Car Drive';
+        document.getElementById('arcadeCanvasView').classList.remove('hidden');
+        document.getElementById('arcadeCanvasView').classList.add('flex');
+        document.getElementById('carTouchControls').classList.remove('hidden');
+        document.getElementById('carTouchControls').classList.add('grid');
+        document.getElementById('arcadePopView').classList.add('hidden');
+        startCarGame();
+      } else if (gameKey === 'catch') {
+        document.getElementById('arcadeTitle').textContent = '🍓 Dewdrop & Fruit Catch';
+        document.getElementById('arcadeCanvasView').classList.remove('hidden');
+        document.getElementById('arcadeCanvasView').classList.add('flex');
+        document.getElementById('carTouchControls').classList.add('hidden');
+        document.getElementById('carTouchControls').classList.remove('grid');
+        document.getElementById('arcadePopView').classList.add('hidden');
+        startCatchGame();
+      } else if (gameKey === 'pop') {
+        document.getElementById('arcadeTitle').textContent = '🌱 Plushie Pot Pop';
+        document.getElementById('arcadeCanvasView').classList.add('hidden');
+        document.getElementById('arcadePopView').classList.remove('hidden');
+        document.getElementById('arcadePopView').classList.add('flex');
+        startPopGame();
+      }
+    }
+
+    function finishMiniGame(finalScore) {
+      stopAllArcadeLoops();
+      const coinsEarned = Math.max(8, Math.floor(finalScore / 6));
+      const xpEarned = Math.max(15, Math.floor(finalScore / 4));
+
+      state.coins += coinsEarned;
+      state.happy = clamp(state.happy + 18);
+      state.energy = clamp(state.energy - 8);
+      state.thirst = clamp(state.thirst - 6);
+      gainXP(xpEarned);
+      updateUI();
+
+      document.getElementById('resultScoreText').textContent = finalScore;
+      document.getElementById('resultCoinsText').textContent = coinsEarned;
+      document.getElementById('resultXpText').textContent = xpEarned;
+      document.getElementById('replayGameBtn').onclick = () => launchMiniGame(activeArcadeGame);
+      document.getElementById('arcadeResultOverlay').classList.remove('hidden');
+      AudioEngine.chime();
+    }
+
+    function resizeArcadeCanvas() {
+      const wrap = document.getElementById('canvasContainer');
+      const canvas = document.getElementById('arcadeCanvas');
+      if (!wrap || !canvas) return;
+      canvas.width = wrap.clientWidth;
+      canvas.height = wrap.clientHeight;
+    }
+
+    /* --- MINI-GAME 1: PEACE CAR DRIVE --- */
+    let carLane = 1;
+    let carRoadOffset = 0;
+    let carEntities = [];
+    let carSpawnTimer = 0;
+    let carSpeed = 290;
+
+    function steerCar(dir) {
+      if (!arcadeRunning || activeArcadeGame !== 'car') return;
+      carLane = Math.max(0, Math.min(2, carLane + dir));
+      AudioEngine.playTone(420, 'sine', 0.06, 0.08, 520);
+    }
+
+    function startCarGame() {
+      resizeArcadeCanvas();
+      carLane = 1;
+      carRoadOffset = 0;
+      carEntities = [];
+      carSpawnTimer = 0.4;
+      carSpeed = 290;
+      arcadeRunning = true;
+
+      let lastTime = performance.now();
+      function loop(now) {
+        if (!arcadeRunning || activeArcadeGame !== 'car') return;
+        const dt = Math.min(0.05, (now - lastTime) / 1000);
+        lastTime = now;
+
+        const canvas = document.getElementById('arcadeCanvas');
+        const ctx = canvas.getContext('2d');
+        const w = canvas.width;
+        const h = canvas.height;
+
+        carSpeed = Math.min(620, carSpeed + dt * 11);
+        carRoadOffset = (carRoadOffset + carSpeed * dt) % 60;
+
+        carSpawnTimer -= dt;
+        if (carSpawnTimer <= 0) {
+          carSpawnTimer = Math.max(0.45, 1.05 - (carSpeed - 290) / 500);
+          const lane = Math.floor(Math.random() * 3);
+          const roll = Math.random();
+          let kind = 'coin';
+          if (roll < 0.36) kind = 'cone';
+          else if (roll < 0.48) kind = 'star';
+
+          carEntities.push({ lane, y: -45, kind });
+        }
+
+        ctx.fillStyle = '#65a30d';
+        ctx.fillRect(0, 0, w, h);
+
+        const roadMargin = w * 0.12;
+        const roadWidth = w - roadMargin * 2;
+        const laneWidth = roadWidth / 3;
+
+        ctx.fillStyle = '#334155';
+        ctx.fillRect(roadMargin, 0, roadWidth, h);
+
+        ctx.fillStyle = '#f8fafc';
+        ctx.fillRect(roadMargin - 6, 0, 6, h);
+        ctx.fillRect(roadMargin + roadWidth, 0, 6, h);
+
+        ctx.strokeStyle = '#fde047';
+        ctx.lineWidth = 4;
+        ctx.setLineDash([32, 28]);
+        ctx.lineDashOffset = -carRoadOffset;
+        for (let l = 1; l <= 2; l++) {
+          const lx = roadMargin + laneWidth * l;
+          ctx.beginPath();
+          ctx.moveTo(lx, 0);
+          ctx.lineTo(lx, h);
+          ctx.stroke();
+        }
+        ctx.setLineDash([]);
+
+        const carX = roadMargin + laneWidth * (carLane + 0.5);
+        const carY = h - 75;
+
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.font = '32px serif';
+
+        for (let i = carEntities.length - 1; i >= 0; i--) {
+          const ent = carEntities[i];
+          ent.y += carSpeed * dt;
+          const ex = roadMargin + laneWidth * (ent.lane + 0.5);
+
+          const icon = ent.kind === 'cone' ? '🚧' : (ent.kind === 'star' ? '⭐' : '🪙');
+          ctx.fillText(icon, ex, ent.y);
+
+          if (ent.lane === carLane && Math.abs(ent.y - carY) < 42) {
+            if (ent.kind === 'cone') {
+              AudioEngine.bonk();
+              finishMiniGame(arcadeScore);
+              return;
+            } else {
+              const pts = ent.kind === 'star' ? 30 : 10;
+              arcadeScore += pts;
+              document.getElementById('activeGameScore').textContent = arcadeScore;
+              AudioEngine.coin();
+              carEntities.splice(i, 1);
+              continue;
+            }
+          }
+
+          if (ent.y > h + 50) carEntities.splice(i, 1);
+        }
+
+        drawPeaceConvertible(ctx, carX, carY);
+        arcadeRaf = requestAnimationFrame(loop);
+      }
+      arcadeRaf = requestAnimationFrame(loop);
+    }
+
+    function drawPeaceConvertible(ctx, cx, cy) {
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(cx - 28, cy - 22, 8, 16);
+      ctx.fillRect(cx + 20, cy - 22, 8, 16);
+      ctx.fillRect(cx - 28, cy + 10, 8, 16);
+      ctx.fillRect(cx + 20, cy + 10, 8, 16);
+
+      ctx.fillStyle = '#fb7185';
+      ctx.beginPath();
+      ctx.roundRect(cx - 23, cy - 34, 46, 68, 14);
+      ctx.fill();
+      ctx.strokeStyle = '#be123c';
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+
+      ctx.fillStyle = '#fef08a';
+      ctx.beginPath();
+      ctx.arc(cx - 14, cy - 31, 4, 0, Math.PI * 2);
+      ctx.arc(cx + 14, cy - 31, 4, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#bae6fd';
+      ctx.fillRect(cx - 17, cy - 16, 34, 8);
+
+      ctx.fillStyle = '#58b290';
+      ctx.beginPath();
+      ctx.arc(cx, cy + 5, 15, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#388266';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      ctx.fillStyle = '#22c55e';
+      ctx.beginPath();
+      ctx.ellipse(cx - 5, cy - 11, 6, 3, -0.3, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#141414';
+      ctx.beginPath();
+      ctx.arc(cx - 5, cy + 2, 2, 0, Math.PI * 2);
+      ctx.arc(cx + 5, cy + 2, 2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#fb8500';
+      ctx.beginPath();
+      ctx.arc(cx - 9, cy + 6, 2.5, 0, Math.PI * 2);
+      ctx.arc(cx + 9, cy + 6, 2.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    /* --- MINI-GAME 2: DEWDROP & FRUIT CATCH --- */
+    let catchPlayerX = 0.5;
+    let catchLives = 3;
+    let catchItems = [];
+    let catchSpawnTimer = 0;
+
+    function startCatchGame() {
+      resizeArcadeCanvas();
+      catchPlayerX = 0.5;
+      catchLives = 3;
+      catchItems = [];
+      catchSpawnTimer = 0;
+      arcadeRunning = true;
+
+      let lastTime = performance.now();
+      function loop(now) {
+        if (!arcadeRunning || activeArcadeGame !== 'catch') return;
+        const dt = Math.min(0.05, (now - lastTime) / 1000);
+        lastTime = now;
+
+        const canvas = document.getElementById('arcadeCanvas');
+        const ctx = canvas.getContext('2d');
+        const w = canvas.width;
+        const h = canvas.height;
+
+        if (keysDown.left) catchPlayerX = Math.max(0.1, catchPlayerX - 1.15 * dt);
+        if (keysDown.right) catchPlayerX = Math.min(0.9, catchPlayerX + 1.15 * dt);
+
+        catchSpawnTimer -= dt;
+        if (catchSpawnTimer <= 0) {
+          const diff = Math.min(1.9, 1 + arcadeScore / 150);
+          catchSpawnTimer = Math.max(0.3, 0.8 / diff);
+          const roll = Math.random();
+          let type = 'dew';
+          if (roll < 0.25) type = 'spike';
+          else if (roll < 0.5) type = 'berry';
+
+          catchItems.push({
+            x: 0.1 + Math.random() * 0.8,
+            y: -30,
+            vy: (185 + Math.random() * 90) * diff,
+            type
+          });
+        }
+
+        const grad = ctx.createLinearGradient(0, 0, 0, h);
+        grad.addColorStop(0, '#bae6fd');
+        grad.addColorStop(1, '#dcfce7');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, w, h);
+
+        ctx.fillStyle = '#4ade80';
+        ctx.fillRect(0, h - 24, w, 24);
+
+        ctx.font = '20px serif';
+        ctx.textAlign = 'left';
+        ctx.fillText('❤️'.repeat(catchLives), 14, 26);
+
+        const px = catchPlayerX * w;
+        const py = h - 44;
+
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.font = '30px serif';
+
+        for (let i = catchItems.length - 1; i >= 0; i--) {
+          const item = catchItems[i];
+          item.y += item.vy * dt;
+          const ix = item.x * w;
+
+          const icon = item.type === 'spike' ? '🦔' : (item.type === 'berry' ? '🍓' : '💧');
+          ctx.fillText(icon, ix, item.y);
+
+          if (Math.hypot(px - ix, py - item.y) < 36) {
+            if (item.type === 'spike') {
+              catchLives -= 1;
+              AudioEngine.bonk();
+              if (catchLives <= 0) {
+                finishMiniGame(arcadeScore);
+                return;
+              }
+            } else {
+              arcadeScore += (item.type === 'berry' ? 15 : 10);
+              document.getElementById('activeGameScore').textContent = arcadeScore;
+              AudioEngine.bubble();
+            }
+            catchItems.splice(i, 1);
+            continue;
+          }
+
+          if (item.y > h + 30) catchItems.splice(i, 1);
+        }
+
+        ctx.fillStyle = '#58b290';
+        ctx.beginPath();
+        ctx.ellipse(px, py, 26, 22, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#388266';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.fillStyle = '#472e20';
+        ctx.fillRect(px - 2, py - 32, 4, 10);
+        ctx.fillStyle = '#22c55e';
+        ctx.beginPath();
+        ctx.ellipse(px - 8, py - 29, 7, 4, -0.3, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#fb8500';
+        ctx.beginPath();
+        ctx.arc(px - 14, py + 3, 4.5, 0, Math.PI * 2);
+        ctx.arc(px + 14, py + 3, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#141414';
+        ctx.beginPath();
+        ctx.arc(px - 9, py - 3, 3, 0, Math.PI * 2);
+        ctx.arc(px + 9, py - 3, 3, 0, Math.PI * 2);
+        ctx.fill();
+
+        arcadeRaf = requestAnimationFrame(loop);
+      }
+      arcadeRaf = requestAnimationFrame(loop);
+    }
+
+    /* --- MINI-GAME 3: PLUSHIE POT POP --- */
+    let popTimeLeft = 25;
+    let popCombo = 0;
+    let popTimerInterval = null;
+    let popSpawnTimeout = null;
+    let popSlots = Array(9).fill(null);
+
+    function startPopGame() {
+      arcadeRunning = true;
+      popTimeLeft = 25;
+      popCombo = 0;
+      popSlots = Array(9).fill(null);
+
+      document.getElementById('popTimeLeft').textContent = popTimeLeft;
+      document.getElementById('popCombo').textContent = popCombo;
+      renderPopGrid();
+
+      popTimerInterval = setInterval(() => {
+        if (!arcadeRunning || activeArcadeGame !== 'pop') return;
+        popTimeLeft -= 1;
+        document.getElementById('popTimeLeft').textContent = popTimeLeft;
+        if (popTimeLeft <= 0) finishMiniGame(arcadeScore);
+      }, 1000);
+
+      spawnNextPop();
+    }
+
+    function spawnNextPop() {
+      if (!arcadeRunning || activeArcadeGame !== 'pop') return;
+      const idx = Math.floor(Math.random() * 9);
+      const roll = Math.random();
+      let type = 'peace';
+      if (roll < 0.25) type = 'bug';
+      else if (roll < 0.55) type = 'fluffy';
+
+      popSlots[idx] = type;
+      renderPopGrid();
+
+      setTimeout(() => {
+        if (popSlots[idx] === type) {
+          popSlots[idx] = null;
+          renderPopGrid();
+        }
+      }, 950);
+
+      popSpawnTimeout = setTimeout(spawnNextPop, 550);
+    }
+
+    function renderPopGrid() {
+      const grid = document.getElementById('popGrid');
+      grid.innerHTML = popSlots.map((occupant, i) => {
+        let emoji = '';
+        if (occupant === 'peace') emoji = '🍏';
+        else if (occupant === 'fluffy') emoji = '🐱';
+        else if (occupant === 'bug') emoji = '🪲';
+
+        return `
+          <button onclick="tapPopPot(${i})" class="bubbly-btn h-20 sm:h-24 rounded-3xl bg-amber-800/85 border-b-8 border-amber-950 flex flex-col items-center justify-center relative overflow-hidden shadow-inner">
+            <div class="text-4xl transition-transform duration-150 ${occupant ? 'scale-110 -translate-y-1' : 'scale-0'}">
+              ${emoji}
+            </div>
+            <div class="absolute bottom-0 inset-x-0 h-5 bg-amber-700 border-t-2 border-amber-600"></div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function tapPopPot(idx) {
+      if (!arcadeRunning || activeArcadeGame !== 'pop') return;
+      const occ = popSlots[idx];
+      if (!occ) return;
+
+      popSlots[idx] = null;
+      if (occ === 'bug') {
+        popCombo = 0;
+        arcadeScore = Math.max(0, arcadeScore - 10);
+        AudioEngine.bonk();
+      } else {
+        popCombo += 1;
+        const pts = (occ === 'fluffy' ? 15 : 10) + Math.min(15, popCombo * 2);
+        arcadeScore += pts;
+        if (occ === 'fluffy') AudioEngine.meow();
+        else AudioEngine.chirp();
+      }
+
+      document.getElementById('activeGameScore').textContent = arcadeScore;
+      document.getElementById('popCombo').textContent = popCombo;
+      renderPopGrid();
+    }
+
+    const canvasContainer = document.getElementById('canvasContainer');
+    canvasContainer.addEventListener('pointerdown', (e) => {
+      if (!arcadeRunning) return;
+      const rect = canvasContainer.getBoundingClientRect();
+      const relX = (e.clientX - rect.left) / rect.width;
+      if (activeArcadeGame === 'car') {
+        if (relX < 0.36) carLane = 0;
+        else if (relX > 0.64) carLane = 2;
+        else carLane = 1;
+        AudioEngine.playTone(420, 'sine', 0.06, 0.08, 520);
+      } else if (activeArcadeGame === 'catch') {
+        catchPlayerX = Math.max(0.1, Math.min(0.9, relX));
+      }
+    });
+
+    canvasContainer.addEventListener('pointermove', (e) => {
+      if (!arcadeRunning || activeArcadeGame !== 'catch') return;
+      const rect = canvasContainer.getBoundingClientRect();
+      const relX = (e.clientX - rect.left) / rect.width;
+      catchPlayerX = Math.max(0.1, Math.min(0.9, relX));
+    });
+
+    const keysDown = { left: false, right: false };
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
+        if (!keysDown.left && activeArcadeGame === 'car') steerCar(-1);
+        keysDown.left = true;
+      }
+      if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
+        if (!keysDown.right && activeArcadeGame === 'car') steerCar(1);
+        keysDown.right = true;
+      }
+    });
+    window.addEventListener('keyup', (e) => {
+      if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keysDown.left = false;
+      if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keysDown.right = false;
+    });
+
+    /* ==========================================================================
+       13. PARTICLES & PASSIVE NEED DECAY LOOP
+       ========================================================================== */
+    function spawnParticleAt(emoji, x, y) {
+      const p = document.createElement('div');
+      p.className = 'particle-float text-2xl';
+      p.textContent = emoji;
+      const jitterX = (Math.random() - 0.5) * 34;
+      p.style.left = `${x - 14 + jitterX}px`;
+      p.style.top = `${y - 24}px`;
+      document.body.appendChild(p);
+      setTimeout(() => p.remove(), 1100);
+    }
+
+    function spawnBurstParticles(emoji, count = 6) {
+      const rect = peaceContainer.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      for (let i = 0; i < count; i++) {
+        setTimeout(() => {
+          const rx = cx + (Math.random() - 0.5) * 150;
+          const ry = cy + (Math.random() - 0.5) * 110;
+          spawnParticleAt(emoji, rx, ry);
+        }, i * 60);
+      }
+    }
+
+    function confirmResetSave() {
+      const box = document.getElementById('resetConfirmBox');
+      if (box) {
+        box.classList.remove('hidden');
+        box.classList.add('flex');
+      }
+    }
+
+    function cancelResetSave() {
+      const box = document.getElementById('resetConfirmBox');
+      if (box) {
+        box.classList.add('hidden');
+        box.classList.remove('flex');
+      }
+    }
+
+    function executeResetSave() {
+      state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      state.lastSavedAt = Date.now();
+      try {
+        localStorage.removeItem(PRIMARY_SAVE_KEY);
+        localStorage.removeItem(BACKUP_SAVE_KEY);
+        if (typeof window.name === 'string' && window.name.startsWith(WINDOW_NAME_PREFIX)) {
+          window.name = '';
+        }
+      } catch (e) {}
+      saveState(true);
+      cancelResetSave();
+      closeModal('settingsModal');
+      switchRoom('living');
+      updateUI();
+      speakAndShow('Fresh start! Welcome back to Pet Peace!');
+    }
+
+    // Periodic save + save on leaving/hiding tab or window
+    setInterval(() => {
+      saveState(true);
+    }, 15000);
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') {
+        saveState(false);
+      } else if (document.visibilityState === 'visible') {
+        state = applyOfflineDecay(normalizeAndClampState(state));
+        updateUI();
+      }
+    });
+
+    window.addEventListener('pagehide', () => saveState(false));
+    window.addEventListener('beforeunload', () => saveState(false));
+
+    setInterval(() => {
+      if (state.room === 'bedroom' && state.lightsOff) {
+        state.energy = clamp(state.energy + 4);
+        state.happy = clamp(state.happy + 1);
+      } else {
+        state.hunger = clamp(state.hunger - 1);
+        state.thirst = clamp(state.thirst - 2);
+        state.clean = clamp(state.clean - 1);
+        state.energy = clamp(state.energy - 1);
+        if (state.hunger < 25 || state.thirst < 25 || state.toilet < 25) {
+          state.happy = clamp(state.happy - 1);
+        }
+      }
+      updateUI();
+      checkAndAnnounceLowNeeds(false);
+    }, 9000);
+
+    window.onload = function () {
+      switchRoom(state.room || 'living');
+      updateUI();
+      saveState(true);
+    };
+  </script>
+</body>
+</html>
